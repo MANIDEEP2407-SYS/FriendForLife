@@ -1,0 +1,9 @@
+# private: the user's encrypted memory
+memory.bin
+
+# large downloads (see README for how to get them)
+models/
+data/
+
+__pycache__/
+*.pyc

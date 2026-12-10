@@ -1,0 +1,11 @@
+numpy
+sounddevice
+faster-whisper
+pyttsx3
+kokoro-onnx
+soundfile
+ddgs
+librosa
+networkx
+scikit-learn
+joblib
