@@ -28,10 +28,19 @@ A private AI friend you can talk to about anything. It runs on your own computer
    ```
    python -c "from faster_whisper import WhisperModel; WhisperModel('small')"
    ```
-5. Mood model (optional): download the [RAVDESS speech set](https://zenodo.org/records/1188976) (`Audio_Speech_Actors_01-24.zip`), unzip it into `data/ravdess/`, then run:
-   ```
-   python train_mood.py
-   ```
+5. Mood models (optional):
+   - Download the [RAVDESS speech set](https://zenodo.org/records/1188976) (`Audio_Speech_Actors_01-24.zip`) and unzip it into `data/ravdess/`.
+   - Download [CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D) audio into `data/cremad/AudioWAV/` (it needs Git LFS):
+     ```
+     git clone --filter=blob:none --no-checkout https://github.com/CheyneyComputerScience/CREMA-D.git data/cremad
+     git -C data/cremad sparse-checkout set AudioWAV
+     git -C data/cremad checkout master
+     ```
+   - Train both models (the second needs an NVIDIA GPU to finish in reasonable time):
+     ```
+     python train_mood.py
+     python tgat.py
+     ```
 
 ## Run
 
@@ -57,10 +66,23 @@ In voice mode, press **Enter** once to start talking and **Enter** again when yo
 |---|---|
 | `friend_bot.py` | The chatbot: personality, memory, voice, web search |
 | `mood_graph.py` | Voice feature extraction, feature-relationship graphs, personal baseline |
-| `train_mood.py` | Trains and evaluates the mood model on RAVDESS (speaker-independent) |
+| `train_mood.py` | Trains and evaluates the graph-feature mood model on RAVDESS + CREMA-D (speaker-independent and cross-dataset) |
+| `tgat.py` | Temporal Graph Attention Network: a graph per 0.5 s window, GAT layers + GRU over time |
+| `results.md`, `results_tgat.md` | Evaluation results |
+
+## Results (4 moods, 8,882 clips, 115 speakers, speakers never seen in training)
+
+| Model | Macro-F1 | Accuracy |
+|---|---|---|
+| Plain voice stats, general | 0.565 | 0.581 |
+| Plain + graph features, personal baseline | 0.676 | 0.708 |
+| Temporal GAT alone, personal | 0.635 | 0.652 |
+| **Temporal GAT + graph-feature model, personal** (used by the bot) | **0.686** | **0.711** |
+
+Cross-dataset (train on one corpus, test on the other) drops to about 0.35–0.39, so expect lower accuracy on everyday speech. Chance is 0.25.
 
 ## Notes
 
 - Mood detection is a rough guess, trained on acted speech. It's used only as a hint and never stated as fact.
 - This is not a replacement for professional help. If you're struggling, please reach out to someone you trust or a local helpline.
-- RAVDESS is licensed CC BY-NC-SA 4.0 (non-commercial use only), so models trained on it carry the same restriction.
+- RAVDESS is licensed CC BY-NC-SA 4.0 (non-commercial use only), so models trained on it carry the same restriction. CREMA-D is under the Open Database License (ODbL).

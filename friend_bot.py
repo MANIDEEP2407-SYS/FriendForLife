@@ -367,10 +367,32 @@ def read_mood(audio, mem: dict, save: bool = True) -> str:
     if result is None:
         return ""
     mood, conf, d = result
+
+    # Best tested setup: average with the Temporal GAT (it has its own per-window baseline)
+    node_base, windows = mg.Baseline(mem.get("node_baseline")), None
+    try:
+        import numpy as np
+        import tgat
+        t = tgat.live_proba(audio, node_base)
+        if t is not None:
+            tprobs, tmode, windows = t
+            probs = (np.array([d["probs"][m] for m in mg.MOODS]) + tprobs) / 2
+            k = int(np.argmax(probs))
+            mood, conf = mg.MOODS[k], float(probs[k])
+            d["mode"] = "personal" if "personal" in (d["mode"], tmode) else "general"
+            d["probs"] = dict(zip(mg.MOODS, probs.round(2)))
+            result = (mood, conf, d)
+    except Exception:
+        pass  # Temporal GAT missing or failed: the graph-feature model alone still works
+
     print(f"(voice mood: {mood}, {conf:.0%}, {d['mode']} model)")
     if save:
         baseline.update(d["vector"])
         mem["voice_baseline"] = baseline.state()
+        if windows is not None:
+            for w in windows:
+                node_base.update(w)
+            mem["node_baseline"] = node_base.state()
         log = mem.setdefault("mood_log", [])
         log.append({"t": datetime.datetime.now().isoformat(timespec="minutes"),
                     "mood": mood, "conf": round(conf, 2)})
@@ -436,6 +458,8 @@ def main() -> None:
             if mg.load_model() is not None:
                 t = np.linspace(0, 2, SAMPLE_RATE * 2, dtype=np.float32)
                 mg.features(np.sin(2 * np.pi * 150 * t) * (1 + np.sin(3 * t)))
+                import tgat
+                tgat.load_live()
         except Exception:
             pass
         if load_kokoro() is None:
