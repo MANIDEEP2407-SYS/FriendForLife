@@ -6,7 +6,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 
 | Phase | Not started | In progress | Impl. complete | Tests passed | Results verified | Docs complete | Commit | Push verified |
 |---|---|---|---|---|---|---|---|---|
-| 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | see below | see below |
+| 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
 | 1 Leakage-free calibration | [x] | | | | | | | |
 | 2 Leak-free reproduction | [x] | | | | | | | |
 | 3 WavLM baseline | [x] | | | | | | | |
@@ -41,9 +41,9 @@ code vs `data/features_all.npz`; (2) full re-run of the original CV evaluations 
 **Known limitations:** Reproduced numbers inherit leakage L1/L2 by design; they are historical
 only. Single fold partition.
 
-**Commit hash:** recorded in `EXPERIMENT_TRACKER.md` after commit.
+**Commit hash:** `62e2eef99cf32a73d7103f0c88decf6805558d7a`
 
-**Push status:** see end of Phase 0 report.
+**Push status:** pushed to `origin/research/leakage-free-ser`; verified with `git ls-remote` (remote head = `62e2eef`).
 
 **Next step:** Phase 1 (pending the decisions listed below).
 
