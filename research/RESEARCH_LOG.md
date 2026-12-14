@@ -252,3 +252,26 @@ was fixed (`249f9e0`) and extraction re-run before any result.
 **Commit hash / push status:** local commit, push pending (morning).
 
 **Next step:** Step 6.2: confirmatory test of mean shrinkage on these corpora; then Phase 7.
+
+---
+
+## Step 6.2 — Confirmatory mean-shrinkage test
+
+**Pre-registration:** `research/configs/phase6.json` § confirmatory_mean_shrinkage, committed as
+`bb58810` before any m0 run on these corpora.
+
+**Files changed:** `research/phase6_run.py` (parts `confirm` and `confirm_stats`),
+`research/results/phase6/confirm*`, `research/logs/phase6_confirm.log`, docs.
+
+**Results:** `RESULTS.md` §Step 6.2. H1 is confirmed in 5 of 6 tests. H2 holds on CaFE and
+SUBESCO by point estimate; on Emozionalmente m0 = 5 still helps at its largest k (10).
+
+**Commit hash / push status:** local commit, push pending (morning).
+
+**Next step:** Phase 7 (cross-language generalisation). Not started: the owner asked for Phases 3–6
+tonight, so the next step is the owner's review.
+
+## Owner actions pending (morning of 2026-12-15)
+
+1. Push all local commits on `research/leakage-free-ser` and verify with `git ls-remote`.
+2. Review Phases 3–6, then decide on Phase 7.
