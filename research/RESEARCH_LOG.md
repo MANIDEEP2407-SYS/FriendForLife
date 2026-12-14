@@ -12,7 +12,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | see Step 3.1 | pending (owner: push next morning) |
 | 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | `5d6d4e4` (code) + Step 4.1 | pending (morning) |
 | 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | see Step 5.1 | pending (morning) |
-| 6 Multilingual datasets | [x] | | | | | | | |
+| 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | see Step 6.1 | pending (morning) |
 | 7 Cross-language generalisation | [x] | | | | | | | |
 | 8 Naturalistic validation | [x] | | | | | | | |
 | 9 Chatbot validation | [x] | | | | | | | |
@@ -227,3 +227,28 @@ analyses and not a basis for re-selecting the reported configuration.
 **Commit hash / push status:** local commit, push pending (morning).
 
 **Next step:** Phase 6: multilingual corpora.
+
+---
+
+## Step 6.1 — Multilingual corpora (within-corpus)
+
+**Data:** CaFE, SUBESCO and Emozionalmente from their official Zenodo records (open access, CC
+licences, MD5 verified), stored only in the git-ignored `data/multilingual/`. See `PHASE6_DATA.md`.
+Corpora that need registration or a licence agreement were not downloaded.
+
+**Files changed:** `multilingual.py` (new: loaders, label mapping, feature/embedding caches),
+`tests/test_multilingual.py` (new, 5 tests), `research/configs/phase6.json`,
+`research/phase6_run.py`, `research/PHASE6_DATA.md`, `research/results/phase6/*`, logs, docs.
+
+**Tests executed:** `python -m pytest tests -q`: 61 passed. Corpus counts match the
+documentation; no file was dropped.
+
+**Incident:** the first WavLM extraction for these corpora crashed when saving, because of a
+variable-shadowing bug in the new `out` path of `wavlm_ser.extract`. Nothing was saved; the bug
+was fixed (`249f9e0`) and extraction re-run before any result.
+
+**Results:** `RESULTS.md` §Phase 6. The English findings replicate in three more languages.
+
+**Commit hash / push status:** local commit, push pending (morning).
+
+**Next step:** Step 6.2: confirmatory test of mean shrinkage on these corpora; then Phase 7.

@@ -1,0 +1,17 @@
+{
+  "_comment": "Phase 6 multilingual within-corpus evaluation. Fixed before any Phase 6 result. Models and hyperparameters are exactly those of Phases 2-3 (SVM on 'both'; frozen WavLM Base+/Large head). No tuning on these corpora. Cross-language transfer is Phase 7.",
+  "corpora": {
+    "cafe": {"language": "fr-CA", "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "subesco": {"language": "bn", "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "emozionalmente": {"language": "it", "pool_size": 10, "k": [0, 5, 10],
+                        "note": "median 8 clips per speaker: smaller pool; only speakers with more than 10 clips are scored in the k-grid"}
+  },
+  "all_clips_k0": "additionally, k = 0 scored on ALL clips of every speaker (no calibration pool removed), for comparability with the literature",
+  "mood_mapping": "neutral->calm, joy+surprise->happy, sadness->sad, anger+fear+disgust->stressed (RAVDESS mapping)",
+  "folds": "GroupKFold(6) on speaker, no shuffle",
+  "calibration": "Protocol A, n0 = 5, m0 = 0 (unchanged from Phases 2-4)",
+  "systems": ["SVM_both", "wavlm_base_plus", "wavlm_large"],
+  "calibration_seeds": [0, 1, 2],
+  "model_seeds": [0, 1],
+  "shrink_n0": 5.0
+}

@@ -337,3 +337,49 @@ Protocol A, same clips as Phases 2–3; Δ paired against the reported configura
    average is as good as learned weights. The last layer alone loses about 0.06.
 4. Std pooling adds almost nothing (−0.002 without it).
 5. The fold partition changes results by at most 0.01, small next to every effect reported above.
+
+---
+
+## Phase 6 — Multilingual corpora, within-corpus (EXP-006)
+
+Corpora, licences and checksums: `research/PHASE6_DATA.md`. Config (fixed before the run):
+`research/configs/phase6.json`. Full tables and confusion matrices: `research/results/phase6/summary.md`.
+The models and hyperparameters are exactly those of Phases 2–3 and were not tuned on these
+corpora. Speaker-independent GroupKFold(6), Protocol A (n0 = 5, m0 = 0, as pre-registered).
+
+### Macro-F1 (mean ± SD over calibration seeds; rows of a corpus share the same clips)
+
+| Corpus (language) | Model | all clips, k = 0 | k = 0 | k = 2 | k = 5 | k = 10 | k = 20 |
+|---|---|---|---|---|---|---|---|
+| CaFE (fr-CA), 12 spk | SVM both | 0.453 | 0.451 ± 0.013 | 0.450 ± 0.009 | 0.513 ± 0.019 | 0.544 ± 0.004 | 0.555 ± 0.019 |
+| | WavLM Base+ | 0.648 | 0.649 ± 0.008 | 0.625 ± 0.020 | 0.657 ± 0.016 | 0.730 ± 0.008 | 0.752 ± 0.004 |
+| | WavLM Large | 0.717 | 0.713 ± 0.018 | 0.665 ± 0.026 | 0.727 ± 0.010 | 0.787 ± 0.010 | **0.806 ± 0.005** |
+| SUBESCO (bn), 20 spk | SVM both | 0.601 | 0.601 ± 0.002 | 0.542 ± 0.011 | 0.622 ± 0.016 | 0.641 ± 0.015 | 0.652 ± 0.011 |
+| | WavLM Base+ | 0.768 | 0.769 ± 0.001 | 0.683 ± 0.050 | 0.792 ± 0.007 | 0.815 ± 0.002 | 0.841 ± 0.005 |
+| | WavLM Large | 0.810 | 0.811 ± 0.001 | 0.717 ± 0.040 | 0.828 ± 0.012 | 0.859 ± 0.006 | **0.880 ± 0.005** |
+| Emozionalmente (it), 431 spk | SVM both | 0.515 | 0.528 ± 0.002 | — | 0.516 ± 0.004 | 0.535 ± 0.006 | — |
+| | WavLM Base+ | 0.776 | 0.796 ± 0.005 | — | 0.792 ± 0.014 | 0.816 ± 0.006 | — |
+| | WavLM Large | 0.804 | 0.822 ± 0.001 | — | 0.811 ± 0.007 | **0.841 ± 0.008** | — |
+
+Emozionalmente k-grid: pool 10, scored on the 181 speakers with more than 10 clips (4036 clips);
+"all clips" covers all 431 speakers.
+
+### Findings
+
+1. **The English conclusions replicate in French, Bangla and Italian.** Frozen WavLM beats the
+   hand-crafted SVM by +0.19 to +0.29 macro-F1 at k = 0, and Large beats Base+ by +0.03 to +0.07.
+2. **k-shot calibration helps at k ≥ 10 in every language**: WavLM Large +0.093 (CaFE),
+   +0.069 (SUBESCO) and +0.019 (Emozionalmente, k = 10).
+3. **The small-k dip under the pre-registered m0 = 0 also replicates**: k = 2 lowers scores on
+   CaFE and SUBESCO, and k = 5 on Emozionalmente. This is the setting that Phase 5 found mean
+   shrinkage fixes. A confirmatory test on these new corpora follows (Step 6.2).
+4. The hand-crafted pipeline transfers poorly to other languages (CaFE 0.45, Emozionalmente 0.52),
+   while WavLM stays at 0.65–0.81 without calibration.
+5. Emozionalmente's evaluators reached 66% UAR on the 7-class labels (corpus README). Our 4-class
+   task is easier, so the WavLM UAR of about 0.82 is not comparable with that figure.
+
+### Limitations
+
+- Acted or simulated emotions in every corpus. CaFE has only 12 speakers, so its estimates are noisy.
+- The mapping of surprise to happy is a convention, not validated.
+- WavLM was pre-trained on English. Possible exposure to these corpora in pre-training is unknown.
