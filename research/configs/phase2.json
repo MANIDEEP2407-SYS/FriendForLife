@@ -1,0 +1,17 @@
+{
+ "description": "Phase 2: leak-free evaluation of the existing architecture. All values fixed before any Phase 2 result was seen.",
+ "folds": "train_mood.folds: GroupKFold(n_splits=6) on speaker id",
+ "pool_size": 20,
+ "shrink_n0": 5.0,
+ "calibration_seeds": [0, 1, 2],
+ "tgat_model_seeds": [0, 1],
+ "tgat_epochs": 40,
+ "features": ["plain", "graph", "both"],
+ "classifiers": ["SVM", "GradBoost"],
+ "protocol_A_k": [0, 2, 5, 10, 20],
+ "protocol_B_k": [0, 2, 4],
+ "protocol_B_cremad_only_k": [0, 10],
+ "cross_corpus_features": ["both"],
+ "cross_corpus_k": [0, 2, 5, 10, 20],
+ "legacy_reference": "historical transductive personalise() scored on the same common evaluation set, to measure the leakage effect directly"
+}
