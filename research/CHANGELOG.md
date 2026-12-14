@@ -65,3 +65,10 @@
   save path was fixed before any result used it.
 - New `research/phase5_stats.py` (cluster bootstrap and permutation tests, Holm),
   `research/phase5_ablate.py`, `tests/test_phase5_ablations.py`.
+
+## Phase 6 — 2026-12-15
+
+- **New** `multilingual.py` (CaFE, SUBESCO, Emozionalmente loaders with the RAVDESS mood mapping;
+  feature and WavLM caches in git-ignored `data/multilingual/`), `tests/test_multilingual.py`,
+  `research/phase6_run.py`, `research/configs/phase6.json`, `research/PHASE6_DATA.md`.
+- Results in `research/results/phase6/`.
