@@ -7,7 +7,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | Phase | Not started | In progress | Impl. complete | Tests passed | Results verified | Docs complete | Commit | Push verified |
 |---|---|---|---|---|---|---|---|---|
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
-| 1 Leakage-free calibration | [x] | | | | | | | |
+| 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | see Step 1.1 | see Step 1.1 |
 | 2 Leak-free reproduction | [x] | | | | | | | |
 | 3 WavLM baseline | [x] | | | | | | | |
 | 4 WavLM + graph fusion | [x] | | | | | | | |
@@ -47,7 +47,11 @@ only. Single fold partition.
 
 **Next step:** Phase 1 (pending the decisions listed below).
 
-## Open decisions for Phase 1 (need the project owner's choice)
+## Phase 1 decisions (chosen by the project owner on 2026-12-14)
+
+Chosen: 1 → (b) matched k-shot; 2 → (a) feasible k only; 3 → (b) common evaluation set.
+
+Options as presented:
 
 1. **Training-speaker normalisation under k-shot calibration.** Test speakers will be
    normalised with k-clip statistics. Training speakers can be normalised (a) with their full
@@ -62,3 +66,39 @@ only. Single fold partition.
    (b) a common evaluation set: for each speaker remove the max-k (20) pool first and draw all
    smaller k from that pool, so every k is scored on identical clips (recommended for paired
    comparison).
+
+---
+
+## Step 1.1 — Leakage-free k-shot calibration
+
+**Step name:** Phase 1 calibration module, pipeline integration and isolation tests
+
+**Files changed:** `calibration.py` (new), `train_mood.py`, `tgat.py`, `tests/test_calibration.py`
+(new), `tests/test_tgat_calibration.py` (new), `research/phase0_reproduce.py`,
+`research/phase1_smoke.py` (new), `requirements.txt`, research docs.
+
+**Implementation summary:** see `CHANGELOG.md` Phase 1 and `METHODOLOGY.md` §Leakage-free
+k-shot calibration. Owner decisions applied: matched k-shot normalisation for training
+speakers, Protocol B only at feasible k, and a common evaluation set across k.
+
+**Tests executed:** `python -m pytest tests -q` (35 tests: 7 required isolation properties for
+the SVM pipeline, equivalent TGAT window tests, Protocol B and insufficient-speaker handling,
+constant/NaN features, determinism, metadata, GPU cache regression, leaky-function canaries);
+`py_compile` on all changed modules; real-data smoke run (`research/phase1_smoke.py`).
+
+**Test results:** 35 passed. Smoke run finished; common evaluation set sizes as expected
+(A: 6582 clips, B: 7699 clips).
+
+**Experimental results, if applicable:** smoke only, single calibration seed, not a reported
+result (EXP-001 in the tracker). Full multi-seed evaluation is Phase 2.
+
+**Known limitations:** TGAT end-to-end label-independence is covered by the shared calibration
+code and window-statistics tests, not by a full TGAT training run in the test suite (too slow).
+Training-speaker calibration is drawn once per calibration seed (not re-sampled per epoch). The
+live bot normalises with an unshrunk running baseline, while the exported model uses n0 = 5
+shrinkage (Phase 9 item).
+
+**Commit hash / push status:** recorded in the next log entry after push.
+
+**Next step:** Phase 2: full leak-free grid (feature sets × classifiers × k × protocol ×
+calibration seeds; TGAT and fusion), mean ± SD.

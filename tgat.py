@@ -13,7 +13,7 @@ readout per window -> bidirectional GRU over windows -> masked attention pooling
 Evaluated exactly like train_mood.py (same speaker-independent 6-fold splits),
 3 seeds, and compared/ensembled with the best SVM.
 
-Run:  python tgat.py
+Run:  python tgat.py                  (leak-free evaluation; add --export to rewrite models/tgat.pt)
 """
 
 import glob
@@ -34,7 +34,7 @@ import mood_graph as mg  # noqa: E402
 CACHE = os.path.join(HERE, "data", "windows_all.npz")
 EPOCHS, SEEDS, BATCH = 40, (0, 1), 128
 MODEL_OUT = os.path.join(HERE, "models", "tgat.pt")
-RESULTS = os.path.join(HERE, "results_tgat.md")
+RESULTS = os.path.join(HERE, "research", "results", "tgat_leakfree.json")  # results_tgat.md = historical
 
 WIN, HOP_W, T_MAX = 50, 25, 16          # frames (10 ms each): 0.5 s windows, 0.25 s hop, <= 4.25 s
 N, D = len(mg.NODES), 5
@@ -97,8 +97,10 @@ def norm_stats(X, T):
     return v.mean(0), v.std(0) + 1e-6
 
 
-def personalise(X, T, groups):
-    """Each speaker's node features z-scored against their own windows (their normal voice)."""
+def personalise_transductive(X, T, groups):
+    """LEGACY, LEAKY - kept only to reproduce historical results (research/PHASE0_AUDIT.md, L1).
+    Each speaker's node features z-scored against ALL their windows, including evaluated clips.
+    Use `calibrate_split` for any reported result."""
     Xn = np.zeros_like(X)
     for g in np.unique(groups):
         m = np.where(groups == g)[0]
@@ -166,9 +168,11 @@ _gpu = {}
 
 def _tensors(X, C, T, idx):
     """Index into GPU copies of the arrays (copied once, not every batch)."""
-    key = (id(X), id(C), id(T))
-    if _gpu.get("key") != key:
-        _gpu.update(key=key, X=torch.tensor(X, device=DEV), C=torch.tensor(C, device=DEV),
+    # Identity check on the arrays themselves (holding references), not id(): a freed array's
+    # id can be reused by the next fold's array, which would silently serve stale data.
+    src = _gpu.get("src")
+    if src is None or src[0] is not X or src[1] is not C or src[2] is not T:
+        _gpu.update(src=(X, C, T), X=torch.tensor(X, device=DEV), C=torch.tensor(C, device=DEV),
                     T=torch.tensor(T, device=DEV))
     i = torch.as_tensor(idx, device=DEV)
     return _gpu["X"][i], _gpu["C"][i], _gpu["T"][i]
@@ -242,10 +246,10 @@ def run_split(Xn, C, T, y, groups, tr, te, seeds=SEEDS):
     return np.mean(probs, 0), eps
 
 
-def cv_tgat(X, C, T, y, groups, personal):
-    """Out-of-fold probabilities on the same speaker-independent folds as train_mood.py."""
+def cv_tgat_legacy(X, C, T, y, groups, personal):
+    """LEGACY (leaky when personal=True). Out-of-fold probabilities, historical protocol."""
     import train_mood as tm
-    Xp = personalise(X, T, groups) if personal else None
+    Xp = personalise_transductive(X, T, groups) if personal else None
     probs, eps = np.zeros((len(y), 4)), []
     for k, (tr, te) in enumerate(tm.folds(groups)):
         Xn = Xp if personal else _norm_general(X, T, tr)
@@ -253,6 +257,66 @@ def cv_tgat(X, C, T, y, groups, personal):
         eps += e
         print(f"   fold {k + 1}/6 done", flush=True)
     return probs, int(np.median(eps))
+
+
+def calibrate_split(X, T, groups, tr, plan, k, seed=0, neutral=None, shrink=None):
+    """Window-level version of train_mood.calibrate_split (same protocol, same plan).
+
+    k = 0 -> general normalisation fitted on training clips only (original 'general').
+    k > 0 -> each speaker z-scored with statistics of the valid windows of its k calibration
+    clips only (training speakers: matched k-shot draw; test speakers: first k of their pool).
+    Test speakers whose pool is too small get NaN windows so they cannot be scored."""
+    import calibration as cal
+    import train_mood as tm
+    shrink = tm.SHRINK if shrink is None else shrink
+    if k == 0:
+        return _norm_general(X, T, tr), {}
+    groups = np.asarray(groups)
+    tr_spk = np.unique(groups[tr])
+    te_spk = np.setdiff1d(np.unique(groups), tr_spk)
+
+    def rows_of(idx):
+        return _valid(X[idx], T[idx]).reshape(-1, N * D)
+
+    prior = cal.prior_variance([rows_of(np.where(groups == s)[0]) for s in tr_spk]) if shrink else None
+    cal_sets = cal.train_calibration(groups, tr, k, plan.protocol, seed, neutral)
+    missing = [s for s, c in cal_sets.items() if len(c) == 0]
+    if missing:
+        raise ValueError(f"training speakers without calibration clips: {missing}")
+    cal_sets.update({s: plan.calibration(s, k) for s in te_spk})
+    Xn = np.zeros_like(X)
+
+    def apply(i, mu, sd):
+        Xn[i, :T[i]] = (X[i, :T[i]] - mu.reshape(N, D)) / sd.reshape(N, D)
+
+    stats = cal.normalise(rows_of, apply, cal_sets, groups, prior, shrink)
+    for s in set(np.unique(groups)) - set(stats):
+        Xn[groups == s] = np.nan
+    return Xn.astype(np.float32), stats
+
+
+def cv_tgat_calibrated(X, C, T, y, groups, k, plan, splits=None, eval_speakers=None,
+                       seed=0, neutral=None, seeds=SEEDS):
+    """Probabilities on the common evaluation set (clips outside calibration pools).
+    Returns (eval_idx, probs for eval_idx, median best epoch)."""
+    import train_mood as tm
+    groups = np.asarray(groups)
+    if eval_speakers is None:
+        eval_speakers = plan.feasible_speakers(k)
+    eval_idx = plan.eval_indices(np.where(np.isin(groups, eval_speakers))[0])
+    probs, done, eps = np.zeros((len(y), 4)), np.zeros(len(y), bool), []
+    splits = splits if splits is not None else tm.folds(groups)
+    for n, (tr, te) in enumerate(splits):
+        te_eval = np.intersect1d(te, eval_idx)
+        if len(te_eval) == 0:
+            continue
+        Xn, _ = calibrate_split(X, T, groups, tr, plan, k, seed, neutral)
+        probs[te_eval], e = run_split(Xn, C, T, y, groups, tr, te_eval, seeds=seeds)
+        done[te_eval] = True
+        eps += e
+        print(f"   split {n + 1}/{len(splits)} done", flush=True)
+    scored = eval_idx[done[eval_idx]]
+    return scored, probs[scored], int(np.median(eps)) if eps else 0
 
 
 def _softmax(z):
@@ -309,88 +373,86 @@ def live_proba(audio, node_baseline=None):
     return probs, mode, v
 
 
-def main():
+def main(export=False, k=None, seed=0):
+    """Leakage-free evaluation (Phase 1 protocol), same calibration plan and evaluation clips as
+    train_mood.main. Models are only rewritten with --export."""
+    import json
+    import calibration as cal
     import train_mood as tm
 
+    k = tm.K_DEFAULT if k is None else k
     t0 = time.time()
     d = load_data()
     X, C, T, y, groups, ds = d["X"], d["C"], d["T"], d["mood"], d["actor"], d["dataset"]
     feats = tm.load_features()
     assert (feats["actor"] == groups).all() and (feats["mood"] == y).all(), "data out of sync"
-    print(f"{len(y)} clips, {len(np.unique(groups))} speakers, device {DEV}", flush=True)
+    plan = cal.make_plan(groups, pool_size=tm.POOL_SIZE, protocol="A", seed=seed)
+    print(f"{len(y)} clips, {len(np.unique(groups))} speakers, device {DEV}, k={k}", flush=True)
     rows, cross, keep = [], [], {}
 
-    def add(table, label, base, yy, p, dd):
-        f1, acc = tm.scores(yy, p.argmax(1))
-        per = [tm.scores(yy[dd == k], p[dd == k].argmax(1))[0] if (dd == k).any() else None for k in (0, 1)]
-        table.append((label, base, f1, acc, per))
-        print(f"{base:9s} {label:22s} F1={f1:.3f} acc={acc:.3f}  [{time.time() - t0:.0f}s]", flush=True)
-        return f1
+    def add(table, label, base, idx, p, **extra):
+        m = tm.full_metrics(y[idx], p.argmax(1))
+        m.update(model=label, baseline=base, n_eval=len(idx), **extra)
+        table.append(m)
+        print(f"{base:13s} {label:20s} F1={m['macro_f1']:.3f} UAR={m['uar']:.3f}  "
+              f"[{time.time() - t0:.0f}s]", flush=True)
+        return m["macro_f1"]
 
-    # 1. speaker-independent CV on the combined data
-    for personal in (False, True):
-        base = "personal" if personal else "general"
-        Xs = tm.personalise(feats["both"], groups) if personal else feats["both"]
-        print(f"CV, {base} baseline...", flush=True)
-        g, ep = cv_tgat(X, C, T, y, groups, personal)
-        s = np.zeros_like(g)
-        for tr, te in tm.folds(groups):
-            s[te] = svm_scores(Xs, y, tr, te)
-        add(rows, "SVM (previous best)", base, y, s, ds)
-        f1g = add(rows, "Temporal GAT", base, y, g, ds)
-        f1x = add(rows, "Temporal GAT + SVM", base, y, (g + s) / 2, ds)
-        keep[base] = {"epochs": ep, "f1_tgat": f1g, "f1_ensemble": f1x}
+    def svm_probs(kk, splits, idx):
+        s = np.zeros((len(y), 4))
+        for tr, te in splits:
+            te_eval = np.intersect1d(te, idx)
+            if len(te_eval) == 0:
+                continue
+            Xs, _ = tm.calibrate_split(feats["both"], groups, tr, plan, kk, seed)
+            s[te_eval] = svm_scores(Xs, y, tr, te_eval)
+        return s[idx]
 
-    # 2. cross-dataset, personal baseline: train on one corpus, test on the other
-    Xp = personalise(X, T, groups)
-    Xs = tm.personalise(feats["both"], groups)
+    for kk, base in ((0, "general"), (k, f"personal k={k}")):
+        print(f"CV, {base}...", flush=True)
+        idx, g, ep = cv_tgat_calibrated(X, C, T, y, groups, kk, plan, seed=seed)
+        s = svm_probs(kk, tm.folds(groups), idx)
+        add(rows, "SVM", base, idx, s)
+        f1g = add(rows, "Temporal GAT", base, idx, g)
+        f1x = add(rows, "Temporal GAT + SVM", base, idx, (g + s) / 2)
+        keep[kk] = {"epochs": ep, "f1_tgat": f1g, "f1_ensemble": f1x}
+
     for a, b in ((0, 1), (1, 0)):
-        tr, te = np.where(ds == a)[0], np.where(ds == b)[0]
-        print(f"Cross-dataset {tm.DATASETS[a]} -> {tm.DATASETS[b]}...", flush=True)
-        g, _ = run_split(Xp, C, T, y, groups, tr, te)
-        s = svm_scores(Xs, y, tr, te)
-        label = f"{tm.DATASETS[a]} -> {tm.DATASETS[b]}"
-        for name, p in (("SVM", s), ("Temporal GAT", g), ("Temporal GAT + SVM", (g + s) / 2)):
-            add(cross, name, label, y[te], p, ds[te])
+        split = [(np.where(ds == a)[0], np.where(ds == b)[0])]
+        for kk, base in ((0, "general"), (k, f"personal k={k}")):
+            idx, g, _ = cv_tgat_calibrated(X, C, T, y, groups, kk, plan, splits=split, seed=seed)
+            s = svm_probs(kk, split, idx)
+            for name, p in (("SVM", s), ("Temporal GAT", g), ("Temporal GAT + SVM", (g + s) / 2)):
+                add(cross, name, base, idx, p, train=tm.DATASETS[a], test=tm.DATASETS[b])
 
-    # 3. final models on everything, for the bot
-    allidx = np.arange(len(y))
-    bundle = {"config": {"WIN": WIN, "HOP_W": HOP_W, "T_MAX": T_MAX}, "cv": keep}
-    for personal in (False, True):
-        base = "personal" if personal else "general"
-        mu = sd = None
-        if personal:
-            Xn = Xp
-        else:
-            mu, sd = norm_stats(X, T)
-            Xn = _norm_general(X, T, allidx)
-        states = [train_one(Xn, C, T, y, allidx, seed, epochs=keep[base]["epochs"])[0].state_dict()
-                  for seed in SEEDS]
-        bundle[base] = {"states": [{k: v.cpu() for k, v in st.items()} for st in states], "mu": mu, "sd": sd}
-    torch.save(bundle, MODEL_OUT)
-
-    def fmt(v):
-        return "" if v is None else f"{v:.3f}"
-
+    os.makedirs(os.path.dirname(RESULTS), exist_ok=True)
     with open(RESULTS, "w", encoding="utf-8") as f:
-        f.write(f"# Temporal GAT results (RAVDESS + CREMA-D)\n\n{len(y)} clips, "
-                f"{len(np.unique(groups))} speakers, 4 moods (chance ≈ 0.25). Same speaker-independent "
-                "6-fold splits as results.md. Early stopping uses ~10% of the *training* speakers, "
-                f"never test speakers. {len(SEEDS)} seeds averaged.\n\n"
-                "## Speaker-independent CV\n\n| Baseline | Model | Macro-F1 | Accuracy | F1 RAVDESS | F1 CREMA-D |\n"
-                "|---|---|---|---|---|---|\n")
-        for r in rows:
-            f.write(f"| {r[1]} | {r[0]} | {r[2]:.3f} | {r[3]:.3f} | {fmt(r[4][0])} | {fmt(r[4][1])} |\n")
-        f.write("\n## Cross-dataset (personal baseline)\n\n| Train -> Test | Model | Macro-F1 | Accuracy |\n"
-                "|---|---|---|---|\n")
-        for r in cross:
-            f.write(f"| {r[1]} | {r[0]} | {r[2]:.3f} | {r[3]:.3f} |\n")
-        f.write("\n**Model:** 15 voice-feature nodes per 0.5 s window, 5 statistics per node; 2 multi-head "
-                "GAT layers with a learned correlation edge bias; attention readout over nodes; "
-                "bidirectional GRU over windows; attention pooling over time.\n")
-    print(f"\nSaved {MODEL_OUT}\nResults: {RESULTS}\nTotal {time.time() - t0:.0f}s")
+        json.dump({"cv": rows, "cross": cross, "seeds": list(SEEDS), "calibration": plan.metadata(k),
+                   "seconds": time.time() - t0}, f, indent=1)
+
+    if export:  # live models for the bot; personal = matched 15-clip calibration (live baseline)
+        allidx = np.arange(len(y))
+        bundle = {"config": {"WIN": WIN, "HOP_W": HOP_W, "T_MAX": T_MAX}, "cv": keep}
+        for kk, base in ((0, "general"), (15, "personal")):
+            Xn, _ = calibrate_split(X, T, groups, allidx, plan, kk, seed)
+            mu = sd = None
+            if kk == 0:
+                mu, sd = norm_stats(X, T)
+            ep = keep[0 if kk == 0 else k]["epochs"]
+            states = [train_one(Xn, C, T, y, allidx, sd_, epochs=ep)[0].state_dict() for sd_ in SEEDS]
+            bundle[base] = {"states": [{a: v.cpu() for a, v in st.items()} for st in states],
+                            "mu": mu, "sd": sd}
+        torch.save(bundle, MODEL_OUT)
+        print(f"Saved {MODEL_OUT}")
+    print(f"Results: {RESULTS}\nTotal {time.time() - t0:.0f}s")
     print("TGAT TRAINING FINISHED")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--export", action="store_true", help="also rewrite models/tgat.pt")
+    ap.add_argument("--k", type=int, default=None)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    main(export=a.export, k=a.k, seed=a.seed)
