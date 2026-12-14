@@ -27,3 +27,12 @@
 - `research/phase0_reproduce.py` updated to the legacy function names.
 - `requirements.txt`: added `torch` and `pytest`.
 - `results.md` / `results_tgat.md` are no longer written by the scripts (historical record).
+
+## Phase 2 — 2026-12-14
+
+- Ran the fixed Phase 2 grid (`research/configs/phase2.json`) with `research/phase2_run.py`.
+  Added the result records (`research/results/phase2/*.jsonl`), the generated `summary.md` and
+  the run logs.
+- `RESULTS.md`: Phase 2 section with the leak-effect comparison, calibration-size curves,
+  Protocol B, cross-corpus, TGAT fusion, findings (including negative results) and limitations.
+- `.gitignore`: `research/results/phase2/preds/` (per-clip prediction arrays, regenerable).
