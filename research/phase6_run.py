@@ -157,12 +157,100 @@ def part_summary():
     print("\n".join(L))
 
 
+# ---------- Step 6.2: confirmatory mean-shrinkage test ----------
+
+CONF = CFG["confirmatory_mean_shrinkage"]
+
+
+def _conf_svm_job(corpus, k, seed):
+    d = ml.load(corpus)
+    y, groups = d["mood"], d["actor"]
+    c = CFG["corpora"][corpus]
+    plan = cal.make_plan(groups, protocol="A", seed=seed, pool_size=c["pool_size"])
+    spk = eval_spk(plan, corpus, groups, False)
+    idx, pred = tm.evaluate_calibrated(d["both"], y, groups, tm.make_models()["SVM"], k, plan,
+                                       eval_speakers=spk, seed=seed, mean_shrink=CONF["m0"])
+    ref = np.load(os.path.join(OUT, "preds", f"{corpus}_svm_A_k{k}_s{seed}.npz"))["idx"]
+    assert np.array_equal(ref, idx)
+    rec = dict(id=f"{corpus}_svm_A_k{k}_s{seed}_m0-5", corpus=corpus, model="SVM both", k=k,
+               calib_seed=seed, mean_shrink=CONF["m0"], n_eval=len(idx), commit=p2.commit(),
+               **metrics(y[idx], pred))
+    return rec, idx, pred
+
+
+def part_confirm(n_jobs):
+    from joblib import Parallel, delayed
+    done = done_ids("confirm")
+    todo = [(c, k, s) for c, ks in CONF["k"].items() for k in ks for s in CFG["calibration_seeds"]
+            if f"{c}_svm_A_k{k}_s{s}_m0-5" not in done]
+    for rec, idx, pred in Parallel(n_jobs=n_jobs, return_as="generator_unordered")(
+            delayed(_conf_svm_job)(*j) for j in todo):
+        record("confirm", rec, idx=idx, pred=pred)
+        print(f"{rec['id']:40s} F1={rec['macro_f1']:.3f}", flush=True)
+    w.HEAD.update({k: P3CFG["head"][k] for k in ("hidden", "dropout", "lr", "weight_decay", "batch",
+                                                 "epochs", "label_smoothing")})
+    for corpus, ks in CONF["k"].items():
+        d = ml.load(corpus)
+        y, groups = d["mood"], d["actor"]
+        E = np.load(ml.wavlm_path(corpus, "base_plus"))["emb"]
+        for seed in CFG["calibration_seeds"]:
+            plan = cal.make_plan(groups, protocol="A", seed=seed, pool_size=CFG["corpora"][corpus]["pool_size"])
+            spk = eval_spk(plan, corpus, groups, False)
+            for k in ks:
+                rid = f"{corpus}_wavlm-base_plus_A_k{k}_s{seed}_m0-5"
+                if rid in done:
+                    continue
+                idx, p, ep, lw = w.cv_calibrated(E, y, groups, k, plan, eval_speakers=spk, seed=seed,
+                                                 seeds=tuple(CFG["model_seeds"]), mean_shrink=CONF["m0"])
+                ref = np.load(os.path.join(OUT, "preds", f"{corpus}_wavlm-base_plus_A_k{k}_s{seed}.npz"))["idx"]
+                assert np.array_equal(ref, idx)
+                rec = dict(id=rid, corpus=corpus, model="WavLM-base_plus", k=k, calib_seed=seed,
+                           mean_shrink=CONF["m0"], n_eval=len(idx), median_best_epoch=ep,
+                           commit=p2.commit(), **metrics(y[idx], p.argmax(1)))
+                record("confirm", rec, idx=idx, proba=p.astype(np.float32))
+                print(f"{rid:48s} F1={rec['macro_f1']:.3f}", flush=True)
+
+
+def part_confirm_stats():
+    import phase5_stats as st
+    st.PRED["phase6"] = os.path.join(OUT, "preds")
+    rng = np.random.default_rng(2026)
+    rows = []
+    for corpus, ks in CONF["k"].items():
+        d = ml.load(corpus)
+        y, groups = d["mood"], d["actor"]
+        ds = np.zeros(len(y), int)
+        for sysid in ("svm", "wavlm-base_plus"):
+            for k in ks:
+                r = st.compare(y, groups, ds, f"phase6:{corpus}_{sysid}_A_k{k}_s{{s}}_m0-5",
+                               f"phase6:{corpus}_{sysid}_A_k{k}_s{{s}}", CFG["calibration_seeds"], rng,
+                               2000, 5000)
+                r.update(corpus=corpus, system=sysid, k=k, h1=(k == ks[0]), h2=(k == ks[-1]))
+                rows.append(r)
+    h1 = [r for r in rows if r["h1"]]
+    for r, a in zip(h1, st.holm(np.array([r["p_perm"] for r in h1]))):
+        r["p_holm_h1"] = float(a)
+    L = ["# Step 6.2 confirmatory test: mean shrinkage m0 = 5 vs m0 = 0 (pre-registered in configs/phase6.json)\n",
+         "Paired on identical clips and calibration draws; speaker-level bootstrap CI (2000) and permutation p (5000).\n",
+         "| corpus | system | k | macro-F1 m0=0 | macro-F1 m0=5 | Δ [95% CI] | p | p Holm (H1) | role |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        role = "H1" if r["h1"] else ("H2" if r["h2"] else "")
+        L.append(f"| {r['corpus']} | {r['system']} | {r['k']} | {r['f1_b']:.3f} | {r['f1_a']:.3f} | "
+                 f"{r['delta']:+.3f} [{r['ci_delta'][0]:+.3f}, {r['ci_delta'][1]:+.3f}] | {r['p_perm']:.4f} | "
+                 f"{r.get('p_holm_h1', float('nan')):.4f} | {role} |")
+    open(os.path.join(OUT, "confirm.md"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+    json.dump(rows, open(os.path.join(OUT, "confirm_stats.json"), "w"), indent=1)
+    print("\n".join(L))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=["svm", "wavlm", "summary"])
+    ap.add_argument("--part", required=True, choices=["svm", "wavlm", "summary", "confirm", "confirm_stats"])
     ap.add_argument("--models", nargs="+", default=["base_plus", "large"])
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     {"svm": lambda: part_svm(a.jobs), "wavlm": lambda: part_wavlm(a.models),
-     "summary": part_summary}[a.part]()
+     "summary": part_summary, "confirm": lambda: part_confirm(a.jobs),
+     "confirm_stats": part_confirm_stats}[a.part]()

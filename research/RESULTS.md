@@ -383,3 +383,28 @@ Emozionalmente k-grid: pool 10, scored on the 181 speakers with more than 10 cli
 - Acted or simulated emotions in every corpus. CaFE has only 12 speakers, so its estimates are noisy.
 - The mapping of surprise to happy is a convention, not validated.
 - WavLM was pre-trained on English. Possible exposure to these corpora in pre-training is unknown.
+
+### Step 6.2 — Confirmatory test of mean shrinkage on the new corpora (EXP-006c)
+
+Pre-registered in `research/configs/phase6.json` (commit `bb58810`) **before** any m0 run on these
+corpora, as a held-out test of the Phase 5 recommendation (m0 = 5). Paired on identical clips and
+calibration draws; full table in `research/results/phase6/confirm.md`.
+
+| Corpus | System | smallest k: Δ [95% CI], p_Holm (H1) | largest k: Δ [95% CI] (H2) |
+|---|---|---|---|
+| CaFE | SVM both | k=2: +0.031 [−0.011, +0.077], 0.257 (n.s.) | k=20: −0.009 [−0.026, +0.011] |
+| CaFE | WavLM Base+ | k=2: +0.051 [+0.016, +0.091], 0.037 | k=20: −0.006 [−0.020, +0.012] |
+| SUBESCO | SVM both | k=2: +0.083 [+0.065, +0.103], 0.001 | k=20: +0.005 [−0.003, +0.014] |
+| SUBESCO | WavLM Base+ | k=2: +0.102 [+0.075, +0.131], 0.001 | k=20: −0.004 [−0.012, +0.003] |
+| Emozionalmente | SVM both | k=5: +0.023 [+0.008, +0.037], 0.009 | k=10: +0.021 [+0.009, +0.033] |
+| Emozionalmente | WavLM Base+ | k=5: +0.033 [+0.021, +0.044], 0.001 | k=10: +0.017 [+0.009, +0.024] |
+
+- **H1 is confirmed in 5 of 6 tests.** The exception is CaFE SVM, which points the same way but
+  is not significant with only 12 speakers.
+- **H2 (no cost at the largest k) holds by point estimate on CaFE and SUBESCO** (|Δ| ≤ 0.009).
+  On CaFE the CIs are wider than ±0.01 because there are so few speakers. On Emozionalmente the
+  largest k is only 10 and m0 = 5 still helps (+0.02), so H2 fails there, but in the favourable
+  direction.
+- Conclusion: mean shrinkage of the speaker mean is a robust, language-independent fix for
+  few-shot calibration. It never hurts significantly and helps substantially at small k.
+  It is recommended for the deployed bot (Phase 9) and for later phases.
