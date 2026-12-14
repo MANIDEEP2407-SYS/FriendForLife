@@ -126,3 +126,61 @@ def test_split_scores_only_common_eval_set(emb):
     np.testing.assert_array_equal(idx, plan.eval_indices(te))
     assert p.shape == (len(idx), 4) and np.allclose(p.sum(1), 1, atol=1e-5)
     assert lw.shape == (L,)
+
+
+# ---------- Phase 4 early fusion ----------
+
+def _extra(E, groups):
+    rng = np.random.default_rng(9)
+    return rng.normal(size=(len(E), 5)) + groups[:, None] * 0.5
+
+
+def test_early_fusion_eval_labels_do_not_change_predictions(emb):
+    E, y, groups = emb
+    G = _extra(E, groups)
+    plan = cal.make_plan(groups, pool_size=20, seed=0)
+    tr, te = split(groups)
+    w.HEAD["epochs"], old = 3, w.HEAD["epochs"]
+    try:
+        kw = dict(splits=[(tr, te)], eval_speakers=[5, 6], seeds=(0,), device="cpu", extra=G)
+        _, p1, _, _ = w.cv_calibrated(E, y, groups, 5, plan, **kw)
+        y2 = y.copy()
+        ev = plan.eval_indices(te)
+        y2[ev] = (y2[ev] + 1) % 4
+        _, p2, _, _ = w.cv_calibrated(E, y2, groups, 5, plan, **kw)
+    finally:
+        w.HEAD["epochs"] = old
+    np.testing.assert_allclose(p1, p2, rtol=1e-5, atol=1e-6)
+
+
+@pytest.mark.parametrize("k", [0, 5])
+def test_early_fusion_no_transduction(emb, k):
+    """Changing speaker 6's evaluation-clip features cannot change speaker 5's predictions."""
+    E, y, groups = emb
+    G = _extra(E, groups)
+    plan = cal.make_plan(groups, pool_size=20, seed=0)
+    tr, te = split(groups)
+    ev6 = plan.eval_indices(np.where(groups == 6)[0])
+    w.HEAD["epochs"], old = 2, w.HEAD["epochs"]
+    try:
+        kw = dict(splits=[(tr, te)], eval_speakers=[5, 6], seeds=(0,), device="cpu")
+        i1, p1, _, _ = w.cv_calibrated(E, y, groups, k, plan, extra=G, **kw)
+        E2, G2 = E.copy(), G.copy()
+        E2[ev6] = 50
+        G2[ev6] = 50
+        i2, p2, _, _ = w.cv_calibrated(E2, y, groups, k, plan, extra=G2, **kw)
+    finally:
+        w.HEAD["epochs"] = old
+    s5 = groups[i1] == 5
+    np.testing.assert_allclose(p1[s5], p2[s5], rtol=1e-5, atol=1e-6)
+
+
+def test_extra_calibration_matches_classical(emb):
+    E, _, groups = emb
+    G = _extra(E, groups)
+    plan = cal.make_plan(groups, pool_size=20, seed=0)
+    tr, _ = split(groups)
+    np.testing.assert_allclose(w.calibrate_extra(G, groups, tr, plan, 5),
+                               tm.calibrate_split(G, groups, tr, plan, 5)[0], rtol=1e-5)
+    z = w.calibrate_extra(G, groups, tr, plan, 0)
+    np.testing.assert_allclose(z[tr].mean(0), 0, atol=1e-5)

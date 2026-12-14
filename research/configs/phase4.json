@@ -1,0 +1,26 @@
+{
+  "_comment": "Phase 4 WavLM + graph fusion. Fixed before any Phase 4 result was seen. Same plans, seeds and scored clips as Phases 2-3 (paired). No fusion weight is tuned; nothing is selected on test folds.",
+  "late_fusion": {
+    "rule": "unweighted mean of class-probability vectors (same convention as tgat.py TGAT+SVM)",
+    "systems": {
+      "WavLM+SVM": ["wavlm", "svm"],
+      "WavLM+TGAT": ["wavlm", "tgat"],
+      "WavLM+TGAT+SVM": ["wavlm", "tgat", "svm"]
+    },
+    "svm_probabilities": "softmax of one-vs-rest SVM decision scores on calibrated 'both' features (tgat.svm_scores); for CV taken from Phase 2 tgat preds, for cross-corpus recomputed with the same function",
+    "checkpoints": ["base_plus", "large"]
+  },
+  "early_fusion": {
+    "design": "WavLM layer-weighted vector concatenated with the calibrated 217-dim 'both' graph+prosodic features, then the same MLP head as Phase 3",
+    "extra_features": "both",
+    "extra_calibration": "k > 0: train_mood.calibrate_split (same k-shot plan and draws as the embeddings); k = 0: z-score fitted on training clips of the split",
+    "head": "identical to configs/phase3.json head",
+    "model_seeds": [0, 1],
+    "checkpoints": ["base_plus", "large"]
+  },
+  "calibration_seeds": [0, 1, 2],
+  "protocol_A_k": [0, 2, 5, 10, 20],
+  "protocol_B_k": [0, 2, 4],
+  "protocol_B_cremad_only_k": [0, 10],
+  "cross_corpus_k": [0, 2, 5, 10, 20]
+}
