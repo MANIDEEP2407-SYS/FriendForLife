@@ -231,3 +231,46 @@ labels to predictions. This matches the unit tests in `tests/test_wavlm_calibrat
   be ruled out. This affects absolute numbers more than the protocol comparisons.
 - The head hyperparameters are a priori defaults and were not tuned. No fine-tuning was done.
 - Single fold partition; no significance tests yet (Phase 5).
+
+---
+
+## Phase 4 — WavLM + graph fusion (EXP-004)
+
+Full tables: `research/results/phase4/summary.md`. Config (fixed before the run):
+`research/configs/phase4.json`. Every system is scored on the same clips as Phase 3 WavLM, and
+Δ is paired (same checkpoint, same calibration draw).
+
+| Protocol A macro-F1 | k = 0 | k = 2 | k = 20 |
+|---|---|---|---|
+| WavLM Large (Phase 3) | 0.800 ± 0.002 | 0.729 ± 0.014 | 0.849 ± 0.004 |
+| Early fusion: WavLM Large ‖ `both` | 0.798 ± 0.001 | 0.727 ± 0.012 | 0.847 ± 0.003 |
+| Late: WavLM Large + SVM | 0.776 ± 0.001 | 0.722 ± 0.009 | 0.834 ± 0.001 |
+| Late: WavLM Large + TGAT | 0.768 ± 0.002 | 0.722 ± 0.008 | 0.822 ± 0.003 |
+| Late: WavLM Large + TGAT + SVM | 0.749 ± 0.003 | 0.706 ± 0.006 | 0.800 ± 0.001 |
+| WavLM Base+ (Phase 3) | 0.772 ± 0.003 | 0.711 ± 0.003 | 0.830 ± 0.004 |
+| Early fusion: WavLM Base+ ‖ `both` | 0.769 ± 0.001 | 0.709 ± 0.006 | 0.827 ± 0.002 |
+
+Paired Δ against WavLM alone, over all 60 (checkpoint × protocol × k × seed) cells per system:
+
+| System | mean Δ | range | cells with Δ > 0 |
+|---|---|---|---|
+| Early fusion | −0.002 | −0.009 … +0.005 | 16 / 60 |
+| Late WavLM+SVM | −0.014 | −0.028 … −0.001 | 0 / 60 |
+| Late WavLM+TGAT | −0.020 | −0.037 … 0.000 | 1 / 60 |
+| Late WavLM+TGAT+SVM | −0.035 | −0.053 … −0.014 | 0 / 60 |
+
+Cross-corpus at k = 20: early fusion −0.010 to −0.034, late WavLM+SVM −0.042 to −0.066
+(see `summary.md`).
+
+### Findings (negative result)
+
+1. **The graph/prosodic features add no information beyond frozen WavLM.** Early fusion, where
+   the head is given both and can learn to ignore the extra block, is level with WavLM alone
+   (mean −0.002; formal test in Phase 5).
+2. **Unweighted late fusion hurts** in every cell. The weaker systems (0.6–0.67) pull the
+   average down. Tuning fusion weights could reduce the loss, but weights tuned on test folds
+   would be leakage. A nested tuning scheme was not pre-registered and was not run.
+3. Fusion also does not improve cross-corpus robustness; it makes it slightly worse.
+4. This contradicts the project's original hypothesis that graph features complement deep
+   representations, at least for frozen WavLM on acted English speech. The graph pipeline
+   remains useful as a light, interpretable model, for example for the CPU-only live bot.
