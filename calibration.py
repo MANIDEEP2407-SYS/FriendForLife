@@ -102,7 +102,7 @@ def prior_variance(rows_by_speaker):
     return np.mean(v, axis=0) if v else None
 
 
-def fit_stats(rows, prior_var=None, shrink=0.0):
+def fit_stats(rows, prior_var=None, shrink=0.0, prior_mean=None, mean_shrink=0.0):
     """Mean and std from calibration rows only.
 
     rows: (n, d). With shrink = n0 > 0 and a prior variance, the variance is
@@ -117,6 +117,8 @@ def fit_stats(rows, prior_var=None, shrink=0.0):
     n = len(rows)
     if prior_var is not None and shrink > 0:
         var = (n * var + shrink * prior_var) / (n + shrink)
+    if prior_mean is not None and mean_shrink > 0:          # Phase 5 ablation (default off)
+        mu = (n * mu + mean_shrink * prior_mean) / (n + mean_shrink)
     sd = np.sqrt(var)
     sd = np.where(np.isfinite(sd) & (sd > EPS), sd, 1.0)
     mu = np.where(np.isfinite(mu), mu, 0.0)
@@ -140,7 +142,8 @@ def train_calibration(groups, train_idx, k, protocol, seed, neutral=None):
     return {s: p[:k] for s, p in plan.pools.items()}
 
 
-def normalise(rows_of, apply_clip, cal_by_speaker, groups, prior_var=None, shrink=0.0):
+def normalise(rows_of, apply_clip, cal_by_speaker, groups, prior_var=None, shrink=0.0,
+              prior_mean=None, mean_shrink=0.0):
     """Generic driver. For every speaker in cal_by_speaker, fit stats on rows_of(cal clips) and
     apply them to all of that speaker's clips via apply_clip(clip_idx, mu, sd).
 
@@ -152,7 +155,7 @@ def normalise(rows_of, apply_clip, cal_by_speaker, groups, prior_var=None, shrin
     for s, cal in cal_by_speaker.items():
         if cal is None or len(cal) == 0:
             continue
-        mu, sd = fit_stats(rows_of(cal), prior_var, shrink)
+        mu, sd = fit_stats(rows_of(cal), prior_var, shrink, prior_mean, mean_shrink)
         stats[s] = (mu, sd)
         for i in np.where(groups == s)[0]:
             apply_clip(i, mu, sd)

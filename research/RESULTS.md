@@ -274,3 +274,66 @@ Cross-corpus at k = 20: early fusion −0.010 to −0.034, late WavLM+SVM −0.0
 4. This contradicts the project's original hypothesis that graph features complement deep
    representations, at least for frozen WavLM on acted English speech. The graph pipeline
    remains useful as a light, interpretable model, for example for the CPU-only live bot.
+
+---
+
+## Phase 5 — Statistics and ablations (EXP-005)
+
+### 5a. Significance of the main conclusions
+
+`research/results/phase5/stats.md`, from `research/phase5_stats.py`, with the comparison family
+fixed in `research/configs/phase5.json` before running. Method: speaker-level cluster bootstrap
+(2000 resamples, speakers resampled within each corpus) for 95% CIs, and a paired speaker-level
+permutation test (5000 permutations) with Holm correction over all 16 comparisons. Macro-F1 is
+averaged over the 3 calibration seeds inside every resample. The minimum attainable p is 0.0002.
+
+| Comparison (Protocol A unless noted) | Δ macro-F1 [95% CI] | p (Holm) |
+|---|---|---|
+| WavLM Large k20 vs TGAT+SVM k20 | +0.177 [+0.164, +0.190] | 0.003 |
+| WavLM Large k0 vs TGAT+SVM k0 | +0.183 [+0.167, +0.200] | 0.003 |
+| WavLM Base+ k20 vs TGAT+SVM k20 | +0.158 [+0.147, +0.171] | 0.003 |
+| WavLM Large vs Base+ (k20 / k0) | +0.019 [+0.012, +0.026] / +0.028 [+0.020, +0.037] | 0.003 / 0.003 |
+| TGAT+SVM vs SVM both (k20) | +0.028 [+0.022, +0.035] | 0.003 |
+| **Leaky personalise vs leak-free k20 (SVM both)** | **+0.025 [+0.018, +0.033]** | 0.003 |
+| Calibration k20 vs k0: SVM / TGAT+SVM / WavLM-L | +0.044 / +0.055 / +0.048 | 0.003 each |
+| Calibration k2 vs k0 (WavLM-L) | −0.072 [−0.088, −0.056] | 0.003 |
+| Early fusion vs WavLM-L (k20) | −0.002 [−0.006, +0.002] | 0.333 (n.s.) |
+| Early fusion vs WavLM-B+ (k20) | −0.003 [−0.008, +0.001] | 0.333 (n.s.) |
+| Late WavLM+SVM vs WavLM-L (k20) | −0.015 [−0.021, −0.008] | 0.003 |
+| Cross CREMA-D→RAVDESS: WavLM-L vs SVM (k20) | +0.264 [+0.224, +0.304] | 0.003 |
+| Cross RAVDESS→CREMA-D: WavLM-L vs SVM (k20) | +0.200 [+0.183, +0.215] | 0.003 |
+
+All Phase 2–4 conclusions hold at the speaker level. The leak inflation, the calibration gain
+at k = 20 and the small-k dip are all significant. Fusion gives no significant gain.
+
+### 5b. Ablations (`research/results/phase5/ablations.md`)
+
+Protocol A, same clips as Phases 2–3; Δ paired against the reported configuration.
+
+| Ablation | SVM on `both` | WavLM Base+ |
+|---|---|---|
+| No variance shrinkage (n0 = 0), k = 2 / 5 / 20 | −0.203 / −0.047 / −0.003 | −0.448 (unstable) / −0.016 / −0.002 |
+| Stronger variance shrinkage (n0 = 20) | within ±0.003 | within ±0.002 |
+| **Mean shrinkage m0 = 5**, k = 2 / 5 / 10 / 20 | **+0.070 / +0.027 / +0.009 / +0.001** | **+0.080 / +0.019 / +0.007 / 0.000** |
+| Mean shrinkage m0 = 20, k = 2 / 20 | +0.071 / −0.008 | +0.066 / −0.011 |
+| Layers: uniform average instead of learned | — | −0.004 (k0), −0.001 (k20) |
+| Layers: last layer only | — | −0.057 (k0), −0.060 (k20) |
+| Pooling: mean only (no std) | — | −0.002 (k0, k20) |
+| Fold partition: 2 other speaker-to-fold assignments | −0.010 … −0.001 | −0.001 … +0.007 |
+
+### Findings
+
+1. **The small-k dip is caused by noisy speaker means and can be fixed.** Shrinking the speaker
+   mean toward the training-speaker mean (m0 = 5) turns k = 2 from harmful (−0.07) into neutral
+   or better: SVM 0.603 vs 0.600 at k = 0; WavLM Base+ 0.790 vs 0.772 at k = 0. The calibration
+   curve then rises with k (WavLM Base+: 0.772, 0.790, 0.801, 0.818, 0.831 for k = 0, 2, 5,
+   10, 20), and nothing is lost at k = 20. This is an ablation result. The reported Phase 2–4
+   numbers keep the pre-registered m0 = 0. m0 = 5 is the recommended setting for later phases
+   and the deployed bot, and it should be confirmed on new data (Phase 6/7) rather than
+   re-scored on these folds.
+2. Variance shrinkage is essential at small k: without it, k = 2 collapses (SVM 0.329; WavLM
+   unstable, 0.26 ± 0.17). Its exact strength hardly matters (n0 = 5 vs 20).
+3. For frozen WavLM, using many layers matters more than learning their weights. A uniform
+   average is as good as learned weights. The last layer alone loses about 0.06.
+4. Std pooling adds almost nothing (−0.002 without it).
+5. The fold partition changes results by at most 0.01, small next to every effect reported above.

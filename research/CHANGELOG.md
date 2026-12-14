@@ -55,3 +55,13 @@
 - `wavlm_ser.py`: optional early-fusion input (extra per-clip features after layer weighting).
   `research/phase4_run.py`: late and early fusion grids, paired with Phase 3. 4 new tests.
 - Results in `research/results/phase4/`. A negative result is recorded in `RESULTS.md`.
+
+## Phase 5 — 2026-12-15
+
+- Opt-in ablation switches: mean shrinkage (`calibration.fit_stats` / `normalise`,
+  `train_mood.calibrate_split`, `wavlm_ser.calibrate_split`, `mean_shrink`, default 0) and WavLM
+  layer mode (`HEAD["layer_mode"]`: learned, uniform or last; default learned). Defaults unchanged.
+- `wavlm_ser.extract(out=...)` for the Phase 6 caches. A variable-shadowing bug in the new
+  save path was fixed before any result used it.
+- New `research/phase5_stats.py` (cluster bootstrap and permutation tests, Holm),
+  `research/phase5_ablate.py`, `tests/test_phase5_ablations.py`.

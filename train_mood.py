@@ -98,7 +98,7 @@ def neutral_mask(d):
     return cal.neutral_mask_from_paths(d["paths"])
 
 
-def calibrate_split(X, groups, tr, plan, k, seed=0, neutral=None, shrink=SHRINK):
+def calibrate_split(X, groups, tr, plan, k, seed=0, neutral=None, shrink=SHRINK, mean_shrink=0.0):
     """Personal normalisation for one train/test split without test leakage.
 
     * k = 0: X returned unchanged (the original non-personalised setting).
@@ -126,12 +126,15 @@ def calibrate_split(X, groups, tr, plan, k, seed=0, neutral=None, shrink=SHRINK)
     def apply(i, mu, sd):
         Xn[i] = cal.apply_stats(X[i], mu, sd)
 
-    stats = cal.normalise(lambda idx: X[idx], apply, cal_sets, groups, prior, shrink)
+    # mean_shrink (Phase 5 ablation, default off): shrink the speaker mean toward the mean of the
+    # training speakers' means (training split only)
+    pmean = np.mean([X[groups == s].mean(0) for s in tr_spk], 0) if mean_shrink else None
+    stats = cal.normalise(lambda idx: X[idx], apply, cal_sets, groups, prior, shrink, pmean, mean_shrink)
     return Xn, stats
 
 
 def evaluate_calibrated(X, y, groups, make, k, plan, splits=None, eval_speakers=None,
-                        seed=0, neutral=None, shrink=SHRINK):
+                        seed=0, neutral=None, shrink=SHRINK, mean_shrink=0.0):
     """Out-of-split predictions on the common evaluation set (clips outside calibration pools).
 
     eval_speakers defaults to the speakers whose pool holds >= k clips. Returns (eval_idx, pred).
@@ -145,7 +148,7 @@ def evaluate_calibrated(X, y, groups, make, k, plan, splits=None, eval_speakers=
         te_eval = np.intersect1d(te, eval_idx)
         if len(te_eval) == 0:
             continue
-        Xn, _ = calibrate_split(X, groups, tr, plan, k, seed, neutral, shrink)
+        Xn, _ = calibrate_split(X, groups, tr, plan, k, seed, neutral, shrink, mean_shrink)
         pred[te_eval] = make().fit(Xn[tr], y[tr]).predict(Xn[te_eval])
     scored = eval_idx[pred[eval_idx] >= 0]
     return scored, pred[scored]

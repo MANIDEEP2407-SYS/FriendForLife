@@ -1,0 +1,34 @@
+{
+  "_comment": "Phase 5 ablations and statistics. Comparisons and ablation grids fixed before any Phase 5 result. Ablations are reported in full; none of them is used to re-select the configurations reported in Phases 2-4.",
+  "calibration_seeds": [0, 1, 2],
+  "stats_seed": 2026,
+  "n_boot": 2000,
+  "n_perm": 5000,
+  "comparisons": [
+    {"name": "WavLM-L k20 vs TGAT+SVM k20", "a": "phase3:wavlm-large_A_k20_s{s}", "b": "phase2:tgat_svm_A_k20_s{s}"},
+    {"name": "WavLM-L k0 vs TGAT+SVM k0", "a": "phase3:wavlm-large_A_k0_s{s}", "b": "phase2:tgat_svm_A_k0_s{s}"},
+    {"name": "WavLM-B+ k20 vs TGAT+SVM k20", "a": "phase3:wavlm-base_plus_A_k20_s{s}", "b": "phase2:tgat_svm_A_k20_s{s}"},
+    {"name": "WavLM-L vs WavLM-B+ (k20)", "a": "phase3:wavlm-large_A_k20_s{s}", "b": "phase3:wavlm-base_plus_A_k20_s{s}"},
+    {"name": "WavLM-L vs WavLM-B+ (k0)", "a": "phase3:wavlm-large_A_k0_s{s}", "b": "phase3:wavlm-base_plus_A_k0_s{s}"},
+    {"name": "TGAT+SVM vs SVM both (k20)", "a": "phase2:tgat_svm_A_k20_s{s}", "b": "phase2:cv_both_SVM_A_k20_s{s}"},
+    {"name": "Leaky personalise vs leak-free k20 (SVM both)", "a": "phase2:legacy_both_SVM_A_s{s}", "b": "phase2:cv_both_SVM_A_k20_s{s}"},
+    {"name": "Calibration k20 vs k0 (SVM both)", "a": "phase2:cv_both_SVM_A_k20_s{s}", "b": "phase2:cv_both_SVM_A_k0_s{s}"},
+    {"name": "Calibration k20 vs k0 (TGAT+SVM)", "a": "phase2:tgat_svm_A_k20_s{s}", "b": "phase2:tgat_svm_A_k0_s{s}"},
+    {"name": "Calibration k20 vs k0 (WavLM-L)", "a": "phase3:wavlm-large_A_k20_s{s}", "b": "phase3:wavlm-large_A_k0_s{s}"},
+    {"name": "Calibration k2 vs k0 (WavLM-L)", "a": "phase3:wavlm-large_A_k2_s{s}", "b": "phase3:wavlm-large_A_k0_s{s}"},
+    {"name": "Early fusion vs WavLM-L (k20)", "a": "phase4:early-large_A_k20_s{s}", "b": "phase3:wavlm-large_A_k20_s{s}"},
+    {"name": "Early fusion vs WavLM-B+ (k20)", "a": "phase4:early-base_plus_A_k20_s{s}", "b": "phase3:wavlm-base_plus_A_k20_s{s}"},
+    {"name": "Late WavLM+SVM vs WavLM-L (k20)", "a": "phase4:late_wavlm_svm-large_A_k20_s{s}", "b": "phase3:wavlm-large_A_k20_s{s}"},
+    {"name": "Cross CREMA-D→RAVDESS: WavLM-L vs SVM both (k20)", "a": "phase3:cross_CREMA-D-RAVDESS_wavlm-large_A_k20_s{s}", "b": "phase2:cross_CREMA-D-RAVDESS_both_SVM_A_k20_s{s}"},
+    {"name": "Cross RAVDESS→CREMA-D: WavLM-L vs SVM both (k20)", "a": "phase3:cross_RAVDESS-CREMA-D_wavlm-large_A_k20_s{s}", "b": "phase2:cross_RAVDESS-CREMA-D_both_SVM_A_k20_s{s}"}
+  ],
+  "ablations": {
+    "_systems": "SVM on 'both' (train_mood) and frozen WavLM Base+ head (Phase 3 config); Protocol A; same plans and clips as Phase 2/3",
+    "variance_shrinkage_n0": {"values": [0, 20], "baseline": 5, "k": [2, 5, 10, 20]},
+    "mean_shrinkage_m0": {"values": [5, 20], "baseline": 0, "k": [2, 5, 10, 20],
+                          "rule": "mu = (k*mean_cal + m0*prior_mean) / (k + m0); prior_mean = mean of training speakers' clip means (training split only)"},
+    "wavlm_layer_mode": {"values": ["uniform", "last"], "baseline": "learned", "k": [0, 20]},
+    "wavlm_pooling": {"values": ["mean"], "baseline": "mean+std", "k": [0, 20]},
+    "fold_partition": {"values": [1, 2], "baseline": "GroupKFold(6), no shuffle", "rule": "GroupKFold(6, shuffle=True, random_state=v)", "k": [0, 20]}
+  }
+}

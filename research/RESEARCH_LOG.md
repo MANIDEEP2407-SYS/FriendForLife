@@ -11,7 +11,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | [x] `3d07453` | [x] |
 | 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | see Step 3.1 | pending (owner: push next morning) |
 | 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | `5d6d4e4` (code) + Step 4.1 | pending (morning) |
-| 5 Ablations & statistics | [x] | | | | | | | |
+| 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | see Step 5.1 | pending (morning) |
 | 6 Multilingual datasets | [x] | | | | | | | |
 | 7 Cross-language generalisation | [x] | | | | | | | |
 | 8 Naturalistic validation | [x] | | | | | | | |
@@ -201,3 +201,29 @@ weights (not pre-registered); frozen encoder.
 **Commit hash / push status:** local commit, push pending (owner instruction: push in the morning).
 
 **Next step:** Phase 5: statistics and ablations.
+
+---
+
+## Step 5.1 — Statistics and ablations
+
+**Files changed:** `calibration.py`, `train_mood.py`, `wavlm_ser.py` (opt-in ablation switches:
+mean shrinkage `mean_shrink`, layer mode; all defaults bit-identical, checked against a saved
+reference; `wavlm_ser.extract` also gets an `out` path used by Phase 6, plus a fix for a
+variable-shadowing bug in that new path), `tests/test_phase5_ablations.py` (new, 6 tests),
+`research/configs/phase5.json`, `research/phase5_stats.py`, `research/phase5_ablate.py`,
+`research/results/phase5/*`, logs, research docs.
+
+**Tests executed:** `python -m pytest tests -q`: 56 passed. Every ablation run asserts that its
+scored clips are identical to Phase 2/3. The stats script's macro-F1 matches sklearn exactly.
+
+**Results:** `RESULTS.md` §Phase 5. All main conclusions are significant at the speaker level
+after Holm correction. Fusion gives no significant gain. Mean shrinkage (m0 = 5) removes the
+small-k dip.
+
+**Known limitations:** ablations were run on Base+ only, not Large. The permutation p is bounded
+at 0.0002 (5000 permutations). Ablations reuse the same folds as the main results, so they are
+analyses and not a basis for re-selecting the reported configuration.
+
+**Commit hash / push status:** local commit, push pending (morning).
+
+**Next step:** Phase 6: multilingual corpora.
