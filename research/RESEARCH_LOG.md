@@ -9,7 +9,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
 | 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
 | 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | [x] `3d07453` | [x] |
-| 3 WavLM baseline | [x] | | | | | | | |
+| 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | see Step 3.1 | pending (owner: push next morning) |
 | 4 WavLM + graph fusion | [x] | | | | | | | |
 | 5 Ablations & statistics | [x] | | | | | | | |
 | 6 Multilingual datasets | [x] | | | | | | | |
@@ -143,3 +143,39 @@ generated files. They can be regenerated deterministically with the runner.
 **Push status:** pushed to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 3: WavLM baseline under the same split and calibration protocol.
+
+---
+
+## Step 3.1 — Frozen WavLM baseline
+
+**Step name:** Phase 3 WavLM Base+ and Large baseline (EXP-003, EXP-003c)
+
+**Owner decisions:** both checkpoints; frozen encoder plus a small head; learned layer weights
+(no layer picked by looking at results). On 2026-12-15 the owner asked me to continue through
+Phase 5 (and Phase 6 if possible) overnight, and to commit locally and push the next morning.
+
+**Files changed:** `wavlm_ser.py` (new), `tests/test_wavlm_calibration.py` (new, 11 tests),
+`research/configs/phase3.json`, `research/phase3_run.py`, `research/phase3_controls.py`,
+`research/results/phase3/*`, `research/logs/phase3_*.log`, research docs. The embedding caches
+(`data/wavlm_*.npz`, 356 MB and 911 MB) and the model weights (HF cache) are not in the repository.
+
+**Implementation summary:** see `METHODOLOGY.md` §Phase 3. Embeddings were extracted once per
+checkpoint from pinned revisions. The head and k-shot calibration run per fold. The runner
+asserts that the scored clips are identical to Phase 2.
+
+**Tests executed:** `python -m pytest tests -q`, plus a label-shuffle control on real data.
+
+**Test results:** 46 passed. The shuffle control is at chance (0.231 / 0.248).
+
+**Experimental results:** `RESULTS.md` §Phase 3. Frozen WavLM Large at k = 20 reaches
+0.849 ± 0.004 macro-F1 (TGAT+SVM: 0.672). WavLM improves on Phase 2 at every k and in every
+protocol. The k = 2 dip persists. Cross-corpus improves strongly.
+
+**Known limitations:** possible pre-training exposure to public acted corpora; untuned head;
+single partition; no significance tests yet.
+
+**Commit hash:** see Step 3.1 commit (recorded at push time).
+
+**Push status:** not pushed yet. Per the owner's instruction, pushing waits until the morning.
+
+**Next step:** Phase 4: WavLM + graph fusion.

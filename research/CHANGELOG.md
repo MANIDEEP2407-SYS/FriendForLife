@@ -36,3 +36,16 @@
 - `RESULTS.md`: Phase 2 section with the leak-effect comparison, calibration-size curves,
   Protocol B, cross-corpus, TGAT fusion, findings (including negative results) and limitations.
 - `.gitignore`: `research/results/phase2/preds/` (per-clip prediction arrays, regenerable).
+
+## Phase 3 — 2026-12-15
+
+- **New** `wavlm_ser.py`: frozen WavLM embedding extraction (pinned Base+/Large revisions,
+  per-layer mean+std pooling, cached in git-ignored `data/`), leak-free calibration on embeddings,
+  layer-weighted MLP head with speaker-held-out early stopping, and k-shot CV.
+- **New** `tests/test_wavlm_calibration.py` (11 tests): equivalence with the classical
+  calibration, independence from evaluation clips and labels, k = 0 fitted on training clips only,
+  NaN for infeasible speakers, pooling, and layer weights.
+- **New** `research/configs/phase3.json`, `research/phase3_run.py` (paired with Phase 2,
+  with an assertion that the scored clips are identical), `research/phase3_controls.py`
+  (label-shuffle control).
+- Results in `research/results/phase3/`; `RESULTS.md`, `METHODOLOGY.md` and the tracker updated.

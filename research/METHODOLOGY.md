@@ -68,3 +68,34 @@ target-speaker calibration", not zero-shot speaker-independent results.
 
 Fixed a priori (not tuned on test folds): pool size 20, n0 = 5, live/export calibration k = 15
 (matches the bot's 15-utterance baseline threshold), and the deployed configuration (both / GradBoost).
+
+## Phase 3 — Frozen WavLM baseline
+
+Owner decisions (2026-12-14): evaluate both WavLM Base+ and WavLM Large; keep the encoder
+frozen and train a small head; combine layers with learned weights instead of picking a layer.
+
+- **Encoders:** `microsoft/wavlm-base-plus` (revision `4c66d48…`, 13 hidden states × 768) and
+  `microsoft/wavlm-large` (revision `c1423ed…`, 25 hidden states × 1024), pinned in
+  `research/configs/phase3.json`. Each encoder's own feature extractor is used (Base+: no
+  waveform normalisation; Large: per-utterance zero-mean/unit-variance, as published).
+  Audio is loaded at 16 kHz mono with librosa, exactly like the classical features, in the same
+  clip order (checked against `features_all.npz`).
+- **Pooling:** for every hidden state (including the CNN/embedding output), mean and std over
+  frames → an (L, 2H) utterance matrix. It is cached once in float16 in `data/wavlm_<tag>.npz`
+  (git-ignored) and contains no label information.
+- **Calibration:** the Phase 1 protocol, unchanged, applied per dimension to the flattened
+  (L·2H) vector: k-shot per-speaker z-score, matched k-shot draws for training speakers,
+  n0 = 5 variance shrinkage toward the training-speaker prior, NaN for infeasible test speakers.
+  At k = 0 the head receives a global z-score fitted on the training clips of the split. The
+  calibration plans, seeds and common evaluation sets are identical to Phase 2, and the runner
+  asserts that every run scores exactly the same clips as the matching Phase 2 run (paired design).
+- **Head:** softmax-weighted sum over all L layers (weights learned per fold, initialised
+  uniform) → Dropout 0.2 → Linear(2H, 256) → ReLU → Dropout 0.2 → Linear(256, 4). AdamW
+  (lr 1e-3, wd 1e-2), batch 128, 30 epochs with a cosine schedule, balanced class weights,
+  label smoothing 0.05. The epoch is chosen by macro-F1 on about 10% of the training speakers
+  (the same rule as `tgat.py`). Model seeds 0 and 1 have their probabilities averaged. These
+  values were fixed before any Phase 3 result and are not tuned on test folds.
+- **Reported:** the same grid as Phase 2 (Protocol A k ∈ {0, 2, 5, 10, 20}, B k ∈ {0, 2, 4},
+  B CREMA-D only k ∈ {0, 10}, cross-corpus k ∈ {0, 2, 5, 10, 20}), plus paired differences
+  against Phase 2 SVM (`both`) and TGAT+SVM on identical clips, and the learned layer weights.
+- **Not done here:** fine-tuning WavLM, and fusing WavLM with the graph features (Phase 4).

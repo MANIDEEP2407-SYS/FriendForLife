@@ -162,3 +162,72 @@ are removed from evaluation in B, which changes the class mix towards "stressed"
   `tgat.py`). None were tuned in Phase 2.
 - The SVM inside the TGAT part predicts with argmax of softmaxed one-vs-rest scores, so its
   numbers differ from the classical part by ≤ 0.003.
+
+---
+
+## Phase 3 — Frozen WavLM baseline (EXP-003)
+
+Full tables: `research/results/phase3/summary.md`. Protocol: `METHODOLOGY.md` §Phase 3.
+Config: `research/configs/phase3.json`, fixed before any Phase 3 result. Every run scores
+**exactly the same clips** as the matching Phase 2 run, which the runner asserts, so
+differences are paired. Mean ± SD over calibration seeds 0, 1, 2. The SD covers the
+calibration draw only.
+
+### Protocol A (macro-F1, 6582 clips)
+
+| Model | k = 0 | k = 2 | k = 5 | k = 10 | k = 20 |
+|---|---|---|---|---|---|
+| SVM, both (Phase 2) | 0.600 ± 0.004 | 0.532 ± 0.002 | 0.587 ± 0.003 | 0.617 ± 0.003 | 0.644 ± 0.005 |
+| TGAT+SVM (Phase 2) | 0.617 ± 0.004 | 0.566 ± 0.002 | 0.614 ± 0.003 | 0.646 ± 0.003 | 0.672 ± 0.006 |
+| WavLM Base+ (frozen) | 0.772 ± 0.003 | 0.711 ± 0.003 | 0.781 ± 0.007 | 0.812 ± 0.002 | 0.830 ± 0.004 |
+| WavLM Large (frozen) | 0.800 ± 0.002 | 0.729 ± 0.014 | 0.792 ± 0.002 | 0.830 ± 0.002 | **0.849 ± 0.004** |
+
+WavLM Large, k = 20: UAR 0.867, weighted-F1 0.861, accuracy 0.859, F1 RAVDESS 0.855,
+F1 CREMA-D 0.847. Paired Δ macro-F1 against TGAT+SVM on the same clips and calibration draws:
+Base+ +0.144 to +0.167, Large +0.162 to +0.184, at every k.
+
+### Protocol B and cross-corpus (macro-F1)
+
+| Setting | SVM, both | TGAT+SVM | WavLM Base+ | WavLM Large |
+|---|---|---|---|---|
+| B, k = 0 | 0.538 | 0.550 | 0.686 | 0.715 |
+| B, k = 4 | 0.526 | 0.557 | 0.690 ± 0.005 | 0.722 ± 0.005 |
+| B CREMA-D only, k = 0 → 10 | 0.478 → 0.504 | 0.483 → 0.508 | 0.579 → 0.601 | 0.597 → 0.615 |
+| CREMA-D → RAVDESS, k = 0 | 0.219 | — | 0.392 | 0.391 |
+| CREMA-D → RAVDESS, k = 20 | 0.379 | — | 0.627 ± 0.006 | 0.643 ± 0.015 |
+| RAVDESS → CREMA-D, k = 0 | 0.282 | — | 0.412 | 0.398 |
+| RAVDESS → CREMA-D, k = 20 | 0.348 | — | 0.489 ± 0.010 | 0.547 ± 0.014 |
+
+### Sanity control
+
+Label-shuffle control (`research/phase3_controls.py`, `results/phase3/controls.jsonl`): WavLM
+Base+ trained on permuted training labels and scored on the true labels gives macro-F1 0.231
+(k = 0) and 0.248 (k = 20), which is chance level. The pipeline has no path from evaluation
+labels to predictions. This matches the unit tests in `tests/test_wavlm_calibration.py`.
+
+### Findings
+
+1. **Frozen WavLM beats the hand-crafted graph pipeline by a wide margin**: +0.17 to +0.21
+   macro-F1 over SVM on `both`, and +0.14 to +0.18 over the TGAT+SVM fusion, at every k and in
+   every protocol. The gap is about 6–30× the calibration-seed SD.
+2. **Large beats Base+** by +0.02 to +0.03 within corpus, and by up to +0.06 for
+   RAVDESS → CREMA-D at k = 20.
+3. **k-shot calibration still helps WavLM** at k ≥ 10: Large +0.049 at k = 20.
+   **The k = 2 dip persists** (−0.06 to −0.07), so it comes from the calibration protocol (a
+   noisy mean from 2 clips), not from the hand-crafted features. Phase 5 ablates mean shrinkage.
+4. **Cross-corpus transfer improves the most**: CREMA-D → RAVDESS at k = 20 is 0.643 vs 0.379.
+   Target-speaker calibration contributes +0.25 here, much more than within corpus.
+5. **The learned layer weights favour the middle layers** (Base+ layers 4–7, Large layers 9–12),
+   and the top layers get the least weight. This matches published layer analyses of
+   self-supervised speech models for paralinguistic tasks. These weights are descriptive and
+   were not used to select anything.
+6. The "stressed" class (the largest) is still the main source of errors, mostly confused with
+   "sad" (see the confusion matrices in `summary.md`).
+
+### Limitations
+
+- WavLM was pre-trained on large English corpora, and how much they overlap with RAVDESS or
+  CREMA-D is not documented. The acted corpora are public, so some pre-training exposure cannot
+  be ruled out. This affects absolute numbers more than the protocol comparisons.
+- The head hyperparameters are a priori defaults and were not tuned. No fine-tuning was done.
+- Single fold partition; no significance tests yet (Phase 5).

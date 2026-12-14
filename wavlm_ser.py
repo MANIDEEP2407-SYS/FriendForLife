@@ -1,0 +1,249 @@
+"""
+WavLM baseline for the 4-mood task (Phase 3).
+
+Frozen WavLM (Base+ or Large) -> per-layer mean+std pooled utterance embeddings, cached once
+in data/wavlm_<tag>.npz (git-ignored). A small head learns a softmax-weighted sum over layers
+plus an MLP, trained per fold on training speakers only, early-stopped on ~10% held-out
+training speakers (same rule as tgat.py). Personalisation uses the same leak-free k-shot
+calibration as train_mood.py / tgat.py (calibration.py), applied to the pooled embeddings.
+
+Extraction:  python wavlm_ser.py --extract base_plus|large
+Evaluation is driven by research/phase3_run.py.
+"""
+
+import argparse
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SR = 16000
+CHECKPOINTS = {
+    "base_plus": ("microsoft/wavlm-base-plus", "4c66d4806a428f2e922ccfa1a962776e232d487b"),
+    "large": ("microsoft/wavlm-large", "c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c"),
+}
+HEAD = dict(hidden=256, dropout=0.2, lr=1e-3, weight_decay=1e-2, batch=128, epochs=30,
+            label_smoothing=0.05)
+SEEDS = (0, 1)
+
+
+def cache_path(tag):
+    return os.path.join(HERE, "data", f"wavlm_{tag}.npz")
+
+
+# ---------------- extraction ----------------
+
+def pool_hidden_states(hidden_states):
+    """hidden_states: sequence of L tensors/arrays (1, frames, H) -> (L, 2H) float32:
+    per layer, mean and (population) std over frames."""
+    out = []
+    for h in hidden_states:
+        h = np.asarray(h.detach().float().cpu() if hasattr(h, "detach") else h, np.float32)[0]
+        out.append(np.concatenate([h.mean(0), h.std(0)]))
+    return np.stack(out)
+
+
+def extract(tag, paths=None, device=None):
+    """Embed every clip of data/features_all.npz (same order) with frozen WavLM."""
+    import librosa
+    import torch
+    from transformers import AutoFeatureExtractor, WavLMModel
+    import train_mood as tm
+    repo, rev = CHECKPOINTS[tag]
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    fe = AutoFeatureExtractor.from_pretrained(repo, revision=rev)
+    model = WavLMModel.from_pretrained(repo, revision=rev).to(device).eval()
+    if paths is None:
+        paths = tm.load_features()["paths"]
+    embs = []
+    with torch.no_grad():
+        for n, p in enumerate(paths):
+            y, _ = librosa.load(os.path.join(HERE, "data", p), sr=SR)
+            inp = fe(y, sampling_rate=SR, return_tensors="pt")
+            out = model(inp["input_values"].to(device), output_hidden_states=True)
+            embs.append(pool_hidden_states(out.hidden_states).astype(np.float16))
+            if (n + 1) % 500 == 0:
+                print(f"   {n + 1}/{len(paths)}", flush=True)
+    emb = np.stack(embs)
+    np.savez(cache_path(tag), emb=emb, paths=np.asarray(paths), repo=repo, revision=rev)
+    return emb
+
+
+def load_embeddings(tag):
+    d = np.load(cache_path(tag))
+    return d["emb"], d["paths"]
+
+
+# ---------------- normalisation (leak-free) ----------------
+
+def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None):
+    """E: (N, L, F) embeddings. Same protocol as train_mood.calibrate_split, on the flattened
+    vector, in float32. k = 0 -> global z-score fitted on training clips only (the head needs
+    standardised inputs; this uses no test information). Infeasible test speakers -> NaN."""
+    import calibration as cal
+    import train_mood as tm
+    shrink = tm.SHRINK if shrink is None else shrink
+    groups = np.asarray(groups)
+    shape = E.shape
+    X = E.reshape(len(E), -1)
+    if k == 0:
+        Xt = X[tr].astype(np.float32)
+        mu, sd = Xt.mean(0), Xt.std(0)
+        sd[~(sd > 1e-8)] = 1.0
+        return ((X.astype(np.float32) - mu) / sd).reshape(shape), {}
+    tr_spk = np.unique(groups[tr])
+    te_spk = np.setdiff1d(np.unique(groups), tr_spk)
+    prior = (cal.prior_variance([X[groups == s].astype(np.float64) for s in tr_spk])
+             if shrink else None)
+    cal_sets = cal.train_calibration(groups, tr, k, plan.protocol, seed, neutral)
+    missing = [s for s, c in cal_sets.items() if len(c) == 0]
+    if missing:
+        raise ValueError(f"training speakers without calibration clips: {missing}")
+    cal_sets.update({s: plan.calibration(s, k) for s in te_spk})
+    Xn = np.full(X.shape, np.nan, np.float32)
+
+    def apply(i, mu, sd):
+        Xn[i] = cal.apply_stats(X[i].astype(np.float64), mu, sd)
+
+    stats = cal.normalise(lambda idx: X[idx].astype(np.float64), apply, cal_sets, groups,
+                          prior, shrink)
+    return Xn.reshape(shape), stats
+
+
+# ---------------- head ----------------
+
+def _torch():
+    import torch
+    import torch.nn as nn
+    return torch, nn
+
+
+def make_head(n_layers, n_feat, n_classes=4, hidden=HEAD["hidden"], dropout=HEAD["dropout"]):
+    torch, nn = _torch()
+
+    class LayerWeightedHead(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.layer_logits = nn.Parameter(torch.zeros(n_layers))
+            self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat, hidden), nn.ReLU(),
+                                     nn.Dropout(dropout), nn.Linear(hidden, n_classes))
+
+        def layer_weights(self):
+            return torch.softmax(self.layer_logits, 0)
+
+        def forward(self, x):                       # x (B, L, F)
+            return self.mlp(torch.einsum("l,blf->bf", self.layer_weights(), x))
+
+    return LayerWeightedHead()
+
+
+def _device():
+    torch, _ = _torch()
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def predict_proba(model, Xg, idx, bs=512):
+    torch, _ = _torch()
+    model.eval()
+    out = []
+    with torch.no_grad():
+        for s in range(0, len(idx), bs):
+            b = torch.as_tensor(idx[s:s + bs], device=Xg.device)
+            out.append(torch.softmax(model(Xg[b].float()), -1).cpu().numpy())
+    return np.concatenate(out) if out else np.zeros((0, 4), np.float32)
+
+
+def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
+    """Xg: torch tensor (N, L, F) on the device (float16 ok). Trains on rows tr; if val is
+    given, keeps the epoch with best val macro-F1. Returns (model, best_epoch)."""
+    from sklearn.metrics import f1_score
+    torch, nn = _torch()
+    import torch.nn.functional as Fn
+    epochs = HEAD["epochs"] if epochs is None else epochs
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    model = make_head(Xg.shape[1], Xg.shape[2], n_classes).to(Xg.device)
+    opt = torch.optim.AdamW(model.parameters(), lr=HEAD["lr"], weight_decay=HEAD["weight_decay"])
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
+    counts = np.bincount(y[tr], minlength=n_classes)
+    wts = torch.tensor(len(tr) / (n_classes * np.maximum(counts, 1)), dtype=torch.float32,
+                       device=Xg.device)
+    yt = torch.as_tensor(y, device=Xg.device)
+    best, best_state, best_ep = -1.0, None, epochs
+    for ep in range(epochs):
+        model.train()
+        perm = rng.permutation(tr)
+        for s in range(0, len(perm), HEAD["batch"]):
+            b = torch.as_tensor(perm[s:s + HEAD["batch"]], device=Xg.device)
+            loss = Fn.cross_entropy(model(Xg[b].float()), yt[b], weight=wts,
+                                    label_smoothing=HEAD["label_smoothing"])
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+        sched.step()
+        if val is not None:
+            f1 = f1_score(y[val], predict_proba(model, Xg, val).argmax(1), average="macro")
+            if f1 > best:
+                best, best_ep = f1, ep + 1
+                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    return model, best_ep
+
+
+def run_split(Xn, y, groups, tr, te, seeds=SEEDS, device=None):
+    """Train on tr (holding out ~10% of its speakers, same rule as tgat.run_split), predict te.
+    Returns (seed-averaged probabilities for te, best epochs, mean layer weights)."""
+    torch, _ = _torch()
+    spk = np.unique(groups[tr])
+    val_spk = np.random.default_rng(0).choice(spk, size=max(2, len(spk) // 10), replace=False)
+    inner, val = tr[~np.isin(groups[tr], val_spk)], tr[np.isin(groups[tr], val_spk)]
+    # only rows of this split go to the device (NaN rows of infeasible speakers stay out)
+    rows = np.concatenate([tr, te])
+    Xg = torch.as_tensor(Xn[rows], dtype=torch.float16, device=device or _device())
+    pos = {r: i for i, r in enumerate(rows)}
+    loc = lambda a: np.array([pos[r] for r in a], dtype=np.int64)  # noqa: E731
+    yl = y[rows]
+    probs, eps, lw = [], [], []
+    for seed in seeds:
+        model, ep = train_one(Xg, yl, loc(inner), seed, val=loc(val))
+        probs.append(predict_proba(model, Xg, loc(te)))
+        eps.append(ep)
+        lw.append(model.layer_weights().detach().cpu().numpy())
+    del Xg
+    return np.mean(probs, 0), eps, np.mean(lw, 0)
+
+
+def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0, neutral=None,
+                  seeds=SEEDS, device=None):
+    """Probabilities on the common evaluation set (clips outside calibration pools).
+    Returns (scored_idx, probs, median best epoch, mean layer weights over splits)."""
+    import train_mood as tm
+    groups = np.asarray(groups)
+    if eval_speakers is None:
+        eval_speakers = plan.feasible_speakers(k)
+    eval_idx = plan.eval_indices(np.where(np.isin(groups, eval_speakers))[0])
+    probs, done, eps, lws = np.zeros((len(y), 4)), np.zeros(len(y), bool), [], []
+    for tr, te in (splits if splits is not None else tm.folds(groups)):
+        te_eval = np.intersect1d(te, eval_idx)
+        if len(te_eval) == 0:
+            continue
+        Xn, _ = calibrate_split(E, groups, tr, plan, k, seed, neutral)
+        probs[te_eval], e, lw = run_split(Xn, y, groups, tr, te_eval, seeds=seeds, device=device)
+        done[te_eval] = True
+        eps += e
+        lws.append(lw)
+    scored = eval_idx[done[eval_idx]]
+    return (scored, probs[scored], int(np.median(eps)) if eps else 0,
+            np.mean(lws, 0) if lws else np.zeros(E.shape[1]))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--extract", choices=sorted(CHECKPOINTS), required=True)
+    a = ap.parse_args()
+    import time
+    t = time.time()
+    e = extract(a.extract)
+    print(f"saved {cache_path(a.extract)} {e.shape} in {time.time() - t:.0f}s")
