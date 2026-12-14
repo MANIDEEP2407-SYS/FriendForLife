@@ -1,0 +1,18 @@
+   fold 1/6 done
+   fold 2/6 done
+   fold 3/6 done
+   fold 4/6 done
+   fold 5/6 done
+   fold 6/6 done
+general   SVM       F1=0.601 acc=0.642 [323s]
+general   TGAT      F1=0.564 acc=0.584 [323s]
+general   TGAT+SVM  F1=0.618 acc=0.647 [323s]
+   fold 1/6 done
+   fold 2/6 done
+   fold 3/6 done
+   fold 4/6 done
+   fold 5/6 done
+   fold 6/6 done
+personal  SVM       F1=0.669 acc=0.703 [625s]
+personal  TGAT      F1=0.635 acc=0.652 [625s]
+personal  TGAT+SVM  F1=0.686 acc=0.711 [625s]
