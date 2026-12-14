@@ -23,7 +23,7 @@ CHECKPOINTS = {
     "large": ("microsoft/wavlm-large", "c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c"),
 }
 HEAD = dict(hidden=256, dropout=0.2, lr=1e-3, weight_decay=1e-2, batch=128, epochs=30,
-            label_smoothing=0.05)
+            label_smoothing=0.05, layer_mode="learned")   # layer_mode: learned|uniform|last (Phase 5)
 SEEDS = (0, 1)
 
 
@@ -43,7 +43,7 @@ def pool_hidden_states(hidden_states):
     return np.stack(out)
 
 
-def extract(tag, paths=None, device=None):
+def extract(tag, paths=None, device=None, out=None):
     """Embed every clip of data/features_all.npz (same order) with frozen WavLM."""
     import librosa
     import torch
@@ -60,12 +60,12 @@ def extract(tag, paths=None, device=None):
         for n, p in enumerate(paths):
             y, _ = librosa.load(os.path.join(HERE, "data", p), sr=SR)
             inp = fe(y, sampling_rate=SR, return_tensors="pt")
-            out = model(inp["input_values"].to(device), output_hidden_states=True)
-            embs.append(pool_hidden_states(out.hidden_states).astype(np.float16))
+            res = model(inp["input_values"].to(device), output_hidden_states=True)
+            embs.append(pool_hidden_states(res.hidden_states).astype(np.float16))
             if (n + 1) % 500 == 0:
                 print(f"   {n + 1}/{len(paths)}", flush=True)
     emb = np.stack(embs)
-    np.savez(cache_path(tag), emb=emb, paths=np.asarray(paths), repo=repo, revision=rev)
+    np.savez(out or cache_path(tag), emb=emb, paths=np.asarray(paths), repo=repo, revision=rev)
     return emb
 
 
@@ -76,7 +76,7 @@ def load_embeddings(tag):
 
 # ---------------- normalisation (leak-free) ----------------
 
-def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None):
+def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None, mean_shrink=0.0):
     """E: (N, L, F) embeddings. Same protocol as train_mood.calibrate_split, on the flattened
     vector, in float32. k = 0 -> global z-score fitted on training clips only (the head needs
     standardised inputs; this uses no test information). Infeasible test speakers -> NaN."""
@@ -105,8 +105,10 @@ def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None):
     def apply(i, mu, sd):
         Xn[i] = cal.apply_stats(X[i].astype(np.float64), mu, sd)
 
+    pmean = (np.mean([X[groups == s].astype(np.float64).mean(0) for s in tr_spk], 0)
+             if mean_shrink else None)
     stats = cal.normalise(lambda idx: X[idx].astype(np.float64), apply, cal_sets, groups,
-                          prior, shrink)
+                          prior, shrink, pmean, mean_shrink)
     return Xn.reshape(shape), stats
 
 
@@ -127,7 +129,15 @@ def make_head(n_layers, n_feat, n_classes=4, hidden=None, dropout=None, n_extra=
     class LayerWeightedHead(nn.Module):
         def __init__(self):
             super().__init__()
-            self.layer_logits = nn.Parameter(torch.zeros(n_layers))
+            self.layer_mode = HEAD.get("layer_mode", "learned")
+            if self.layer_mode == "learned":
+                self.layer_logits = nn.Parameter(torch.zeros(n_layers))
+            elif self.layer_mode == "uniform":
+                self.register_buffer("layer_logits", torch.zeros(n_layers))
+            elif self.layer_mode == "last":
+                self.register_buffer("layer_logits", torch.full((n_layers,), -1e4).index_fill(0, torch.tensor([n_layers - 1]), 0.0))
+            else:
+                raise ValueError(self.layer_mode)
             self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat + n_extra, hidden), nn.ReLU(),
                                      nn.Dropout(dropout), nn.Linear(hidden, n_classes))
 
@@ -237,7 +247,7 @@ def calibrate_extra(F, groups, tr, plan, k, seed=0, neutral=None):
 
 
 def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0, neutral=None,
-                  seeds=SEEDS, device=None, extra=None):
+                  seeds=SEEDS, device=None, extra=None, shrink=None, mean_shrink=0.0):
     """Probabilities on the common evaluation set (clips outside calibration pools).
     Returns (scored_idx, probs, median best epoch, mean layer weights over splits)."""
     import train_mood as tm
@@ -250,7 +260,7 @@ def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0
         te_eval = np.intersect1d(te, eval_idx)
         if len(te_eval) == 0:
             continue
-        Xn, _ = calibrate_split(E, groups, tr, plan, k, seed, neutral)
+        Xn, _ = calibrate_split(E, groups, tr, plan, k, seed, neutral, shrink, mean_shrink)
         G = None if extra is None else calibrate_extra(extra, groups, tr, plan, k, seed, neutral)
         probs[te_eval], e, lw = run_split(Xn, y, groups, tr, te_eval, seeds=seeds, device=device, G=G)
         done[te_eval] = True
