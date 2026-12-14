@@ -12,6 +12,8 @@ Differences from running `python train_mood.py` / `python tgat.py` directly:
 
 Output: research/results/phase0_<part>.json
 
+Since Phase 1 the leaky functions are named personalise_transductive / cv_tgat_legacy.
+
 Run:
   python research/phase0_reproduce.py --part svm      # train_mood.py CV table (~17 min)
   python research/phase0_reproduce.py --part tgat     # tgat.py CV table (GPU)
@@ -66,7 +68,7 @@ def part_svm():
     rows, best = [], None
     for kind in ("plain", "graph", "both"):
         for norm in ("general", "personal"):
-            X = d[kind] if norm == "general" else tm.personalise(d[kind], groups)
+            X = d[kind] if norm == "general" else tm.personalise_transductive(d[kind], groups)
             for mname, make in tm.make_models().items():
                 pred = tm.evaluate(X, y, groups, make)
                 m = full_metrics(y, pred)
@@ -79,7 +81,7 @@ def part_svm():
                 if best is None or m["macro_f1"] > best[0]:
                     best = (m["macro_f1"], kind, norm, mname)
     _, kind, norm, mname = best
-    X = d[kind] if norm == "general" else tm.personalise(d[kind], groups)
+    X = d[kind] if norm == "general" else tm.personalise_transductive(d[kind], groups)
     cross = []
     for a, b in ((0, 1), (1, 0)):
         model = tm.make_models()[mname]().fit(X[ds == a], y[ds == a])
@@ -100,8 +102,8 @@ def part_tgat():
     rows = []
     for personal in (False, True):
         base = "personal" if personal else "general"
-        Xs = tm.personalise(feats["both"], groups) if personal else feats["both"]
-        g, ep = tgat.cv_tgat(X, C, T, y, groups, personal)
+        Xs = tm.personalise_transductive(feats["both"], groups) if personal else feats["both"]
+        g, ep = tgat.cv_tgat_legacy(X, C, T, y, groups, personal)
         s = np.zeros_like(g)
         for tr, te in tm.folds(groups):
             s[te] = tgat.svm_scores(Xs, y, tr, te)

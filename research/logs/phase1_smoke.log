@@ -1,0 +1,7 @@
+Protocol A k= 0  n=6582  F1=0.595  UAR=0.599  acc=0.636  [28s]
+Protocol A k= 2  n=6582  F1=0.534  UAR=0.532  acc=0.586  [56s]
+Protocol A k=20  n=6582  F1=0.648  UAR=0.646  acc=0.687  [80s]
+Protocol B k= 0  n=7699  F1=0.538  UAR=0.626  acc=0.646  [107s]
+Protocol B k= 2  n=7699  F1=0.518  UAR=0.577  acc=0.632  [132s]
+Protocol B k= 4  n=7699  F1=0.525  UAR=0.573  acc=0.648  [157s]
+TGAT fold 1, 6 epochs, k=20: F1=0.538 n=1090 [166s]

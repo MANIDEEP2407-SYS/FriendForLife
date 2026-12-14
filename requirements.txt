@@ -9,3 +9,5 @@ librosa
 networkx
 scikit-learn
 joblib
+torch
+pytest

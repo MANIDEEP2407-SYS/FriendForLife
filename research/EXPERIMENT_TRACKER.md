@@ -6,6 +6,7 @@
 | EXP-000a | 0 | Reproduce `train_mood.py` CV + cross-corpus (historical, leaky) | RAVDESS+CREMA-D, 8882 clips, 4 moods | GroupKFold(6) on speaker, 1 partition | deterministic (GB rs=0) | SVM, GradBoost × plain/graph/both × general/personal | Done, reproduced exactly | best 0.676 macro-F1 (both/personal†/GB) | `62e2eef` | `results/phase0_train_mood.json`, `logs/phase0_svm.log` (≈7 min) |
 | EXP-000b | 0 | Reproduce `tgat.py` CV (historical, leaky) | same | same | 0, 1 | TGAT, SVM, TGAT+SVM × general/personal | Done, reproduced exactly | 0.686 macro-F1 (personal† TGAT+SVM) | `62e2eef` | `results/phase0_tgat.json`, `logs/phase0_tgat.log` (≈10 min on GPU) |
 | — | 0 | Reproduce `tgat.py` cross-corpus and final-model export | | | | | Not re-run (exports models; numbers in `results_tgat.md`) | | | |
+| EXP-001 | 1 | Smoke run of leak-free pipeline (not a reported result) | RAVDESS+CREMA-D | GroupKFold(6); common eval set A 6582 / B 7699 clips | calib seed 0; TGAT seed 0, 6 epochs, fold 1 | SVM on both, k∈{0,2,20} (A), {0,2,4} (B); TGAT 1 fold | Done (smoke) | A: k0 0.595, k2 0.534, k20 0.648; B: k0 0.538, k2 0.518, k4 0.525 macro-F1 | Phase 1 commit | `results/phase1_smoke.json`, `logs/phase1_smoke.log` |
 
 Commit hashes: the `62e2eef` hash is recorded in `RESEARCH_LOG.md` once pushed
 (a commit cannot contain its own hash).

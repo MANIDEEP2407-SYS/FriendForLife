@@ -1,5 +1,10 @@
 # Results
 
+> Phase 1 smoke run (EXP-001, single calibration seed, **not a reported result**): with the
+> leak-free protocol on the common evaluation set, the SVM on `both` gets macro-F1 0.595 (k = 0),
+> 0.534 (k = 2) and 0.648 (k = 20) under Protocol A, and 0.538 / 0.518 / 0.525 (k = 0 / 2 / 4)
+> under Protocol B. Phase 2 replaces this with the full multi-seed evaluation.
+
 All numbers are produced by code in this repository; raw outputs are in `research/results/`.
 Nothing here is copied from earlier reports without being re-run.
 
