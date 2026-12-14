@@ -7,7 +7,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | Phase | Not started | In progress | Impl. complete | Tests passed | Results verified | Docs complete | Commit | Push verified |
 |---|---|---|---|---|---|---|---|---|
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
-| 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | see Step 1.1 | see Step 1.1 |
+| 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
 | 2 Leak-free reproduction | [x] | | | | | | | |
 | 3 WavLM baseline | [x] | | | | | | | |
 | 4 WavLM + graph fusion | [x] | | | | | | | |
@@ -98,7 +98,9 @@ Training-speaker calibration is drawn once per calibration seed (not re-sampled 
 live bot normalises with an unshrunk running baseline, while the exported model uses n0 = 5
 shrinkage (Phase 9 item).
 
-**Commit hash / push status:** recorded in the next log entry after push.
+**Commit hash:** `336930fd4d336ab274822787d889263dbdcf2c3c`
+
+**Push status:** pushed to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 2: full leak-free grid (feature sets × classifiers × k × protocol ×
 calibration seeds; TGAT and fusion), mean ± SD.
