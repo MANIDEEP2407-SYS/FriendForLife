@@ -7,3 +7,6 @@ data/
 
 __pycache__/
 *.pyc
+
+# regenerable per-clip predictions (research runner)
+research/results/*/preds/

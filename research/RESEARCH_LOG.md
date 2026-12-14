@@ -8,7 +8,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 |---|---|---|---|---|---|---|---|---|
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
 | 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
-| 2 Leak-free reproduction | [x] | | | | | | | |
+| 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | see Step 2.1 | see Step 2.1 |
 | 3 WavLM baseline | [x] | | | | | | | |
 | 4 WavLM + graph fusion | [x] | | | | | | | |
 | 5 Ablations & statistics | [x] | | | | | | | |
@@ -104,3 +104,42 @@ shrinkage (Phase 9 item).
 
 **Next step:** Phase 2: full leak-free grid (feature sets × classifiers × k × protocol ×
 calibration seeds; TGAT and fusion), mean ± SD.
+
+---
+
+## Step 2.1 — Leak-free reproduction grid
+
+**Step name:** Phase 2 full leak-free evaluation (EXP-002)
+
+**Files changed:** `research/results/phase2/{classical,cross,legacy,tgat}.jsonl`,
+`research/results/phase2/summary.md`, `research/logs/phase2_cpu.log`,
+`research/logs/phase2_tgat.log`, `.gitignore` (per-clip prediction files), research docs.
+The runner and config were committed earlier in `6c79fdb`; no source code changed in this step.
+
+**Implementation summary:** ran `research/phase2_run.py` parts `classical`, `cross`, `legacy`
+(CPU, about 1 h, 24 threads) and `tgat` (GPU, about 2.9 h, 90 records), then `summary`.
+The configuration was fixed in `research/configs/phase2.json` before any run, and nothing was
+selected or tuned on the results.
+
+**Tests executed:** `python -m pytest tests -q` before the commit. Record counts checked
+(classical 180, legacy 36, cross 60, tgat 90). Both logs checked for tracebacks.
+
+**Test results:** 35 passed; all records present; 0 tracebacks.
+
+**Experimental results:** `RESULTS.md` §Phase 2. In short: the leak inflated personalised
+macro-F1 by about 0.025–0.03, compared with honest k = 20 calibration on the same clips.
+Leak-free calibration still helps at k = 20 (+0.04 to +0.055) but hurts at k = 2 (negative
+result). Neutral-only calibration does not help at feasible k. The best leak-free model is
+TGAT+SVM at k = 20: 0.672 ± 0.006 macro-F1.
+
+**Known limitations:** single fold partition; the SD covers calibration draws only; no
+significance tests yet (Phase 5); the mean is not shrunk at small k (Phase 5 ablation); acted
+English corpora only. The per-clip predictions (`results/phase2/preds/*.npz`, 366 files,
+about 14 MB) are kept locally for the Phase 5 paired statistics but are git-ignored as
+generated files. They can be regenerated deterministically with the runner.
+
+**Commit hash:** recorded in the next docs commit.
+
+**Push status:** see next docs commit.
+
+**Next step:** Phase 3: WavLM baseline under the same split and calibration protocol.

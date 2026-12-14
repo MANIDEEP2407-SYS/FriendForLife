@@ -70,3 +70,95 @@ argmax of softmaxed one-vs-rest decision scores, while `train_mood.py` uses `pre
   `both` improves (0.601). TGAT alone is below the SVM in both settings; the gain comes from fusion.
 - Cross-corpus performance (≈0.37) is far below within-corpus CV (≈0.6–0.68).
 - Single partition, no variance estimates for SVM/GradBoost.
+
+---
+
+## Phase 2 — Leak-free results (EXP-002)
+
+Full tables: `research/results/phase2/summary.md` (generated from the `*.jsonl` records by
+`python research/phase2_run.py --part summary`). Config: `research/configs/phase2.json`.
+
+Protocol: GroupKFold(6) on speaker (same single partition as the historical runs), k-shot
+calibration from `calibration.py` (pool 20 clips per speaker, variance shrinkage n0 = 5),
+common evaluation set per protocol (A: 6582 clips, B: 7699 clips, B CREMA-D only: 6355 clips).
+Mean ± SD over calibration seeds 0, 1, 2. **The SD measures only calibration-draw variability on
+the same speakers and the same fold partition; it is not a between-sample confidence interval.**
+Significance testing is Phase 5. No configuration was selected using these numbers.
+
+### Main table, Protocol A (macro-F1, same 6582 clips in every cell)
+
+| Model | k = 0 | k = 2 | k = 5 | k = 10 | k = 20 | Leaky personal† (same clips) |
+|---|---|---|---|---|---|---|
+| SVM, plain | 0.565 ± 0.004 | 0.497 ± 0.003 | 0.552 ± 0.012 | 0.586 ± 0.005 | 0.609 ± 0.006 | 0.635 ± 0.002 |
+| SVM, graph | 0.560 ± 0.002 | 0.494 ± 0.004 | 0.543 ± 0.007 | 0.574 ± 0.002 | 0.592 ± 0.005 | 0.615 ± 0.002 |
+| SVM, both | 0.600 ± 0.004 | 0.532 ± 0.002 | 0.587 ± 0.003 | 0.617 ± 0.003 | 0.644 ± 0.005 | 0.669 ± 0.002 |
+| GradBoost, both | 0.608 ± 0.006 | 0.527 ± 0.014 | 0.589 ± 0.008 | 0.623 ± 0.007 | 0.647 ± 0.008 | 0.677 ± 0.003 |
+| TGAT | 0.564 ± 0.005 | 0.531 ± 0.007 | 0.573 ± 0.007 | 0.597 ± 0.011 | 0.613 ± 0.004 | — |
+| TGAT+SVM | 0.617 ± 0.004 | 0.566 ± 0.002 | 0.614 ± 0.003 | 0.646 ± 0.003 | **0.672 ± 0.006** | — |
+
+† historical transductive `personalise()` (uses all of a test speaker's clips), run on the same
+evaluation clips for reference only. TGAT models: 2 model seeds averaged per calibration seed,
+40 epochs, early-stopping epoch chosen on held-out training speakers.
+
+Other metrics for TGAT+SVM, Protocol A, k = 20: UAR 0.682 ± 0.006, weighted-F1 0.702 ± 0.005,
+accuracy 0.700 ± 0.005, F1 RAVDESS 0.600 ± 0.015, F1 CREMA-D 0.677 ± 0.005.
+
+### Protocol B (neutral-only calibration), macro-F1
+
+| Model | k = 0 | k = 2 | k = 4 | CREMA-D only k = 0 | CREMA-D only k = 10 |
+|---|---|---|---|---|---|
+| SVM, both | 0.538 | 0.514 ± 0.006 | 0.526 ± 0.001 | 0.478 | 0.504 ± 0.001 |
+| GradBoost, both | 0.557 | 0.535 ± 0.000 | 0.553 ± 0.005 | 0.484 | 0.499 ± 0.003 |
+| TGAT+SVM | 0.550 | 0.550 ± 0.001 | 0.557 ± 0.005 | 0.483 | 0.508 ± 0.002 |
+
+Protocol B numbers are not comparable with Protocol A: the evaluation sets differ (neutral clips
+are removed from evaluation in B, which changes the class mix towards "stressed").
+
+### Cross-corpus (train one corpus, test the other; Protocol A calibration on the target)
+
+| Train → test | Classifier | k = 0 | k = 2 | k = 5 | k = 10 | k = 20 |
+|---|---|---|---|---|---|---|
+| CREMA-D → RAVDESS | SVM | 0.219 ± 0.006 | 0.292 ± 0.012 | 0.325 ± 0.016 | 0.362 ± 0.016 | 0.379 ± 0.028 |
+| CREMA-D → RAVDESS | GradBoost | 0.183 ± 0.005 | 0.280 ± 0.005 | 0.329 ± 0.029 | 0.357 ± 0.012 | 0.360 ± 0.011 |
+| RAVDESS → CREMA-D | SVM | 0.282 ± 0.001 | 0.299 ± 0.014 | 0.337 ± 0.022 | 0.345 ± 0.004 | 0.348 ± 0.004 |
+| RAVDESS → CREMA-D | GradBoost | 0.300 ± 0.003 | 0.329 ± 0.006 | 0.355 ± 0.012 | 0.364 ± 0.008 | 0.358 ± 0.012 |
+
+### Findings
+
+1. **The leak inflated personalised results.** On identical clips, the historical transductive
+   normalisation scores 0.669 (SVM, both) and 0.677 (GradBoost, both). Honest k = 20 calibration
+   scores 0.644 and 0.647: an inflation of about 0.025–0.03 macro-F1 even against the
+   best leak-free setting, and about 0.07 against the uncalibrated model.
+2. **Personalisation still helps, but needs enough clips.** With 20 label-independent clips
+   per speaker, macro-F1 improves by +0.044 (SVM, both), +0.039 (GradBoost, both) and +0.055
+   (TGAT+SVM) over k = 0.
+3. **Negative result: k = 2 hurts in every model (−0.03 to −0.08), and k = 5 does not beat
+   k = 0 for the classical models.** A speaker mean estimated from 2–5 random clips with mixed
+   emotions is noisy and partly carries the emotion of those clips. Shrinkage (n0 = 5) is
+   applied only to the variance, not the mean. Whether the mean should also be shrunk is a
+   Phase 5 ablation, not something to tune here.
+4. **Negative result: neutral-only calibration (Protocol B) at feasible k (2, 4) does not
+   help** for SVM or GradBoost. It is roughly neutral for TGAT+SVM. Among CREMA-D speakers with
+   10 neutral clips it gives +0.015 to +0.026.
+5. **The best leak-free model is TGAT+SVM fusion at k = 20 (0.672 ± 0.006)**, which is
+   +0.028 over SVM on `both` at the same k. Without calibration, fusion scores 0.617 vs 0.600.
+   TGAT alone is below the SVM at every k.
+6. **Graph features alone do not beat plain features** (0.592 vs 0.609 at k = 20; 0.560 vs
+   0.565 at k = 0). Only the combination `both` helps (+0.035 over plain). This matches the
+   historical observation.
+7. **Cross-corpus generalisation is poor** (0.18–0.30 macro-F1 at k = 0, at most 0.38 at
+   k = 20), against about 0.60–0.67 within-corpus. Target-speaker calibration gives the largest
+   relative gain here (up to +0.16).
+8. RAVDESS F1 is consistently below CREMA-D F1 (e.g. 0.600 vs 0.677 for fusion at k = 20).
+   The "stressed" class (anger, fear, disgust) dominates and absorbs many "happy" errors. See
+   the confusion matrices in `summary.md`.
+
+### Limitations of these numbers
+
+- Single fold partition. The calibration-seed SD understates real uncertainty. Speaker-level
+  bootstrap or paired tests are scheduled for Phase 5.
+- Acted corpora only (RAVDESS, CREMA-D), English only.
+- Hyperparameters are the historical defaults (SVM C = 10, GradBoost defaults, TGAT as in
+  `tgat.py`). None were tuned in Phase 2.
+- The SVM inside the TGAT part predicts with argmax of softmaxed one-vs-rest scores, so its
+  numbers differ from the classical part by ≤ 0.003.
