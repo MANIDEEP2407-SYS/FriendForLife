@@ -223,6 +223,7 @@ def part_summary():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", required=True, choices=["cv", "cross", "summary"])
     ap.add_argument("--models", nargs="+", default=sorted(CFG["checkpoints"]),

@@ -10,7 +10,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
 | 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | [x] `3d07453` | [x] |
 | 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | see Step 3.1 | pending (owner: push next morning) |
-| 4 WavLM + graph fusion | [x] | | | | | | | |
+| 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | `5d6d4e4` (code) + Step 4.1 | pending (morning) |
 | 5 Ablations & statistics | [x] | | | | | | | |
 | 6 Multilingual datasets | [x] | | | | | | | |
 | 7 Cross-language generalisation | [x] | | | | | | | |
@@ -179,3 +179,25 @@ single partition; no significance tests yet.
 **Push status:** not pushed yet. Per the owner's instruction, pushing waits until the morning.
 
 **Next step:** Phase 4: WavLM + graph fusion.
+
+---
+
+## Step 4.1 — WavLM + graph fusion
+
+**Files changed:** `wavlm_ser.py` (optional early-fusion branch, bit-identical to Phase 3
+without extra features, checked on a saved reference), `tests/test_wavlm_calibration.py`
+(+4 tests), `research/configs/phase4.json`, `research/phase4_run.py` (code commit `5d6d4e4`);
+`research/results/phase4/*`, `research/logs/phase4_*.log`, research docs (this commit).
+
+**Tests executed:** `python -m pytest tests -q`: 50 passed at the code commit. Every run asserts
+that its scored clips are identical to Phase 3.
+
+**Experimental results:** `RESULTS.md` §Phase 4. Negative result: early fusion is level with
+WavLM alone, and late fusion is worse in 59 or 60 of 60 cells per system.
+
+**Known limitations:** only one early-fusion architecture; no learned or nested late-fusion
+weights (not pre-registered); frozen encoder.
+
+**Commit hash / push status:** local commit, push pending (owner instruction: push in the morning).
+
+**Next step:** Phase 5: statistics and ablations.

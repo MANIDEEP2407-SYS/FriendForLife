@@ -49,3 +49,9 @@
   with an assertion that the scored clips are identical), `research/phase3_controls.py`
   (label-shuffle control).
 - Results in `research/results/phase3/`; `RESULTS.md`, `METHODOLOGY.md` and the tracker updated.
+
+## Phase 4 — 2026-12-15
+
+- `wavlm_ser.py`: optional early-fusion input (extra per-clip features after layer weighting).
+  `research/phase4_run.py`: late and early fusion grids, paired with Phase 3. 4 new tests.
+- Results in `research/results/phase4/`. A negative result is recorded in `RESULTS.md`.
