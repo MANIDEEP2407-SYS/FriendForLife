@@ -8,7 +8,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 |---|---|---|---|---|---|---|---|---|
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
 | 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
-| 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | see Step 2.1 | see Step 2.1 |
+| 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | [x] `3d07453` | [x] |
 | 3 WavLM baseline | [x] | | | | | | | |
 | 4 WavLM + graph fusion | [x] | | | | | | | |
 | 5 Ablations & statistics | [x] | | | | | | | |
@@ -138,8 +138,8 @@ English corpora only. The per-clip predictions (`results/phase2/preds/*.npz`, 36
 about 14 MB) are kept locally for the Phase 5 paired statistics but are git-ignored as
 generated files. They can be regenerated deterministically with the runner.
 
-**Commit hash:** recorded in the next docs commit.
+**Commit hash:** `3d07453b83e0f3fd5b0036cf13821baa0e877e09`
 
-**Push status:** see next docs commit.
+**Push status:** pushed to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 3: WavLM baseline under the same split and calibration protocol.
