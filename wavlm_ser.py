@@ -118,21 +118,27 @@ def _torch():
     return torch, nn
 
 
-def make_head(n_layers, n_feat, n_classes=4, hidden=HEAD["hidden"], dropout=HEAD["dropout"]):
+def make_head(n_layers, n_feat, n_classes=4, hidden=None, dropout=None, n_extra=0):
+    """n_extra > 0: early fusion, extra per-clip features concatenated after layer weighting."""
+    hidden = HEAD["hidden"] if hidden is None else hidden
+    dropout = HEAD["dropout"] if dropout is None else dropout
     torch, nn = _torch()
 
     class LayerWeightedHead(nn.Module):
         def __init__(self):
             super().__init__()
             self.layer_logits = nn.Parameter(torch.zeros(n_layers))
-            self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat, hidden), nn.ReLU(),
+            self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat + n_extra, hidden), nn.ReLU(),
                                      nn.Dropout(dropout), nn.Linear(hidden, n_classes))
 
         def layer_weights(self):
             return torch.softmax(self.layer_logits, 0)
 
-        def forward(self, x):                       # x (B, L, F)
-            return self.mlp(torch.einsum("l,blf->bf", self.layer_weights(), x))
+        def forward(self, x, g=None):               # x (B, L, F), g (B, n_extra) or None
+            z = torch.einsum("l,blf->bf", self.layer_weights(), x)
+            if g is not None:
+                z = torch.cat([z, g], 1)
+            return self.mlp(z)
 
     return LayerWeightedHead()
 
@@ -142,18 +148,19 @@ def _device():
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def predict_proba(model, Xg, idx, bs=512):
+def predict_proba(model, Xg, idx, bs=512, Gg=None):
     torch, _ = _torch()
     model.eval()
     out = []
     with torch.no_grad():
         for s in range(0, len(idx), bs):
             b = torch.as_tensor(idx[s:s + bs], device=Xg.device)
-            out.append(torch.softmax(model(Xg[b].float()), -1).cpu().numpy())
+            g = Gg[b].float() if Gg is not None else None
+            out.append(torch.softmax(model(Xg[b].float(), g), -1).cpu().numpy())
     return np.concatenate(out) if out else np.zeros((0, 4), np.float32)
 
 
-def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
+def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4, Gg=None):
     """Xg: torch tensor (N, L, F) on the device (float16 ok). Trains on rows tr; if val is
     given, keeps the epoch with best val macro-F1. Returns (model, best_epoch)."""
     from sklearn.metrics import f1_score
@@ -162,7 +169,8 @@ def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
     epochs = HEAD["epochs"] if epochs is None else epochs
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    model = make_head(Xg.shape[1], Xg.shape[2], n_classes).to(Xg.device)
+    model = make_head(Xg.shape[1], Xg.shape[2], n_classes,
+                      n_extra=0 if Gg is None else Gg.shape[1]).to(Xg.device)
     opt = torch.optim.AdamW(model.parameters(), lr=HEAD["lr"], weight_decay=HEAD["weight_decay"])
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     counts = np.bincount(y[tr], minlength=n_classes)
@@ -175,7 +183,8 @@ def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
         perm = rng.permutation(tr)
         for s in range(0, len(perm), HEAD["batch"]):
             b = torch.as_tensor(perm[s:s + HEAD["batch"]], device=Xg.device)
-            loss = Fn.cross_entropy(model(Xg[b].float()), yt[b], weight=wts,
+            g = Gg[b].float() if Gg is not None else None
+            loss = Fn.cross_entropy(model(Xg[b].float(), g), yt[b], weight=wts,
                                     label_smoothing=HEAD["label_smoothing"])
             opt.zero_grad()
             loss.backward()
@@ -183,7 +192,7 @@ def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
             opt.step()
         sched.step()
         if val is not None:
-            f1 = f1_score(y[val], predict_proba(model, Xg, val).argmax(1), average="macro")
+            f1 = f1_score(y[val], predict_proba(model, Xg, val, Gg=Gg).argmax(1), average="macro")
             if f1 > best:
                 best, best_ep = f1, ep + 1
                 best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -192,7 +201,7 @@ def train_one(Xg, y, tr, seed, val=None, epochs=None, n_classes=4):
     return model, best_ep
 
 
-def run_split(Xn, y, groups, tr, te, seeds=SEEDS, device=None):
+def run_split(Xn, y, groups, tr, te, seeds=SEEDS, device=None, G=None):
     """Train on tr (holding out ~10% of its speakers, same rule as tgat.run_split), predict te.
     Returns (seed-averaged probabilities for te, best epochs, mean layer weights)."""
     torch, _ = _torch()
@@ -202,21 +211,33 @@ def run_split(Xn, y, groups, tr, te, seeds=SEEDS, device=None):
     # only rows of this split go to the device (NaN rows of infeasible speakers stay out)
     rows = np.concatenate([tr, te])
     Xg = torch.as_tensor(Xn[rows], dtype=torch.float16, device=device or _device())
+    Gg = None if G is None else torch.as_tensor(G[rows], dtype=torch.float32, device=Xg.device)
     pos = {r: i for i, r in enumerate(rows)}
     loc = lambda a: np.array([pos[r] for r in a], dtype=np.int64)  # noqa: E731
     yl = y[rows]
     probs, eps, lw = [], [], []
     for seed in seeds:
-        model, ep = train_one(Xg, yl, loc(inner), seed, val=loc(val))
-        probs.append(predict_proba(model, Xg, loc(te)))
+        model, ep = train_one(Xg, yl, loc(inner), seed, val=loc(val), Gg=Gg)
+        probs.append(predict_proba(model, Xg, loc(te), Gg=Gg))
         eps.append(ep)
         lw.append(model.layer_weights().detach().cpu().numpy())
     del Xg
     return np.mean(probs, 0), eps, np.mean(lw, 0)
 
 
+def calibrate_extra(F, groups, tr, plan, k, seed=0, neutral=None):
+    """Per-clip extra features (early fusion) with the same protocol and draws as the embeddings:
+    k > 0 -> train_mood.calibrate_split; k = 0 -> z-score fitted on training clips only."""
+    import train_mood as tm
+    if k == 0:
+        mu, sd = F[tr].mean(0), F[tr].std(0)
+        sd[~(sd > 1e-8)] = 1.0
+        return ((F - mu) / sd).astype(np.float32)
+    return tm.calibrate_split(F, groups, tr, plan, k, seed, neutral)[0].astype(np.float32)
+
+
 def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0, neutral=None,
-                  seeds=SEEDS, device=None):
+                  seeds=SEEDS, device=None, extra=None):
     """Probabilities on the common evaluation set (clips outside calibration pools).
     Returns (scored_idx, probs, median best epoch, mean layer weights over splits)."""
     import train_mood as tm
@@ -230,7 +251,8 @@ def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0
         if len(te_eval) == 0:
             continue
         Xn, _ = calibrate_split(E, groups, tr, plan, k, seed, neutral)
-        probs[te_eval], e, lw = run_split(Xn, y, groups, tr, te_eval, seeds=seeds, device=device)
+        G = None if extra is None else calibrate_extra(extra, groups, tr, plan, k, seed, neutral)
+        probs[te_eval], e, lw = run_split(Xn, y, groups, tr, te_eval, seeds=seeds, device=device, G=G)
         done[te_eval] = True
         eps += e
         lws.append(lw)
