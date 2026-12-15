@@ -1,0 +1,130 @@
+{
+ "plain": {
+  "pairs": {
+   "ravdess-cremad": 0.5687208188549931,
+   "ravdess-cafe": 0.7646498316222945,
+   "ravdess-subesco": 0.6300737868453559,
+   "ravdess-emozionalmente": 0.6373865025981589,
+   "cremad-cafe": 0.5522570358551906,
+   "cremad-subesco": 0.30905717863153603,
+   "cremad-emozionalmente": 0.32247733894950464,
+   "cafe-subesco": 0.6793289394035036,
+   "cafe-emozionalmente": 0.6814775828472475,
+   "subesco-emozionalmente": 0.7448206860728482
+  },
+  "split_half": {
+   "ravdess": 0.930705440802365,
+   "cremad": 0.9813682206934786,
+   "cafe": 0.7675129422321685,
+   "subesco": 0.9399962676976941,
+   "emozionalmente": 0.9560250564585828
+  },
+  "mean_cross_language": 0.5912809869806267,
+  "min_cross_language": 0.30905717863153603,
+  "mean_split_half": 0.9151215855768579,
+  "n_features": 34,
+  "n_speakers": {
+   "ravdess": 24,
+   "cremad": 91,
+   "cafe": 12,
+   "subesco": 20,
+   "emozionalmente": 219
+  }
+ },
+ "graph": {
+  "pairs": {
+   "ravdess-cremad": 0.26822472325412916,
+   "ravdess-cafe": 0.6080232059404812,
+   "ravdess-subesco": 0.39501137210734705,
+   "ravdess-emozionalmente": 0.46318626959274245,
+   "cremad-cafe": 0.1536192604501655,
+   "cremad-subesco": 0.30972316366930086,
+   "cremad-emozionalmente": 0.37431976664560707,
+   "cafe-subesco": 0.4875276633538438,
+   "cafe-emozionalmente": 0.48079450339794005,
+   "subesco-emozionalmente": 0.41439947330774674
+  },
+  "split_half": {
+   "ravdess": 0.8097934287763836,
+   "cremad": 0.9599197849562293,
+   "cafe": 0.6202009312568686,
+   "subesco": 0.866557411605083,
+   "emozionalmente": 0.8666044504013106
+  },
+  "mean_cross_language": 0.4096227420516861,
+  "min_cross_language": 0.1536192604501655,
+  "mean_split_half": 0.824615201399175,
+  "n_features": 183,
+  "n_speakers": {
+   "ravdess": 24,
+   "cremad": 91,
+   "cafe": 12,
+   "subesco": 20,
+   "emozionalmente": 219
+  }
+ },
+ "graph_edges": {
+  "pairs": {
+   "ravdess-cremad": 0.3173992368495636,
+   "ravdess-cafe": 0.6299814112728436,
+   "ravdess-subesco": 0.4977209336145574,
+   "ravdess-emozionalmente": 0.4569983414687201,
+   "cremad-cafe": 0.16440906696687843,
+   "cremad-subesco": 0.38565001980896796,
+   "cremad-emozionalmente": 0.42716587455498933,
+   "cafe-subesco": 0.5209341468269211,
+   "cafe-emozionalmente": 0.43260488075978676,
+   "subesco-emozionalmente": 0.5062788958689635
+  },
+  "split_half": {
+   "ravdess": 0.8395877491966923,
+   "cremad": 0.9643536270329053,
+   "cafe": 0.6314610725112204,
+   "subesco": 0.8833566154748421,
+   "emozionalmente": 0.8665785667849966
+  },
+  "mean_cross_language": 0.4468603967936253,
+  "min_cross_language": 0.16440906696687843,
+  "mean_split_half": 0.8370675262001314,
+  "n_features": 105,
+  "n_speakers": {
+   "ravdess": 24,
+   "cremad": 91,
+   "cafe": 12,
+   "subesco": 20,
+   "emozionalmente": 219
+  }
+ },
+ "egemaps": {
+  "pairs": {
+   "ravdess-cremad": 0.8064378311474617,
+   "ravdess-cafe": 0.6456019029261046,
+   "ravdess-subesco": 0.7745462588100231,
+   "ravdess-emozionalmente": 0.6357022705232431,
+   "cremad-cafe": 0.6126435083511409,
+   "cremad-subesco": 0.6994878280685417,
+   "cremad-emozionalmente": 0.5904369217844457,
+   "cafe-subesco": 0.6228575884017087,
+   "cafe-emozionalmente": 0.5561540228159119,
+   "subesco-emozionalmente": 0.6621201226811393
+  },
+  "split_half": {
+   "ravdess": 0.9006553129424109,
+   "cremad": 0.9824221349532506,
+   "cafe": 0.7229983047548644,
+   "subesco": 0.9293813832317106,
+   "emozionalmente": 0.9430762432668617
+  },
+  "mean_cross_language": 0.6443944915958065,
+  "min_cross_language": 0.5561540228159119,
+  "mean_split_half": 0.8957066758298197,
+  "n_features": 88,
+  "n_speakers": {
+   "ravdess": 24,
+   "cremad": 91,
+   "cafe": 12,
+   "subesco": 20,
+   "emozionalmente": 219
+  }
+ }
+}

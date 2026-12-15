@@ -99,3 +99,25 @@ frozen and train a small head; combine layers with learned weights instead of pi
   B CREMA-D only k ∈ {0, 10}, cross-corpus k ∈ {0, 2, 5, 10, 20}), plus paired differences
   against Phase 2 SVM (`both`) and TGAT+SVM on identical clips, and the learned layer weights.
 - **Not done here:** fine-tuning WavLM, and fusing WavLM with the graph features (Phase 4).
+
+## Phase 7 — Cross-language evaluation
+
+Fixed in `research/configs/phase7.json` (commit `1149f13`) before any run.
+
+- **Targets:** Leave-One-Language-Out: English (RAVDESS + CREMA-D), French (CaFE), Bangla (SUBESCO),
+  Italian (Emozionalmente). The last three are also Leave-One-Corpus-Out. Two further LOCO targets,
+  RAVDESS and CREMA-D, keep the other English corpus in training.
+- **Terms:** zero-shot language transfer (LOLO, k = 0); few-shot speaker calibration (k > 0 unlabelled
+  clips set the target speaker's mean and variance, no weight is updated); speaker-independent transfer
+  (same-language GroupKFold reference); supervised target-language adaptation is not performed.
+- **Systems:** RBF-SVM (C = 10) on plain, graph, plain + graph and eGeMAPSv02; TGAT; frozen WavLM
+  Base+/Large with a linear or MLP head; WavLM-L with early graph fusion; the unweighted average of
+  WavLM-L and TGAT. Hyperparameters are those of Phases 2–4.
+- **Calibration:** Protocol A, n0 = 5, m0 = 5 (main) and m0 = 0 (sensitivity: SVMs and WavLM-L MLP).
+  Training speakers get matched k-shot draws; shrinkage priors come from the source languages only.
+  All k of a target share the same scored clips.
+- **Statistics:** macro-F1 averaged over the 4 languages and 3 calibration seeds; speaker bootstrap
+  within corpus (2000), paired speaker permutation (5000), Holm over 11 tests. Per-target intervals are
+  secondary and uncorrected.
+- **Stability analysis** (descriptive, uses labels of all corpora, informs no model): Pearson r between
+  corpora of speaker-centred mood-vs-rest effect vectors, with split-half r as the reliability reference.

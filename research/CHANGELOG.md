@@ -81,3 +81,15 @@
   179 of 180 cells (was "every cell"); Phase 6 WavLM vs SVM is +0.17 to +0.29 (was +0.19).
   The commit messages of `8e0c2c6` and `733eab0` still carry the old wording. No result, table or
   conclusion changed.
+
+## Phase 7 — 2026-12-16
+
+- **New** `crosslingual.py`, `research/phase7_run.py`, `research/phase7_stats.py`,
+  `research/configs/phase7.json`, `tests/test_phase7.py` (13 tests); opt-in options in `wavlm_ser.py`
+  and `tgat.py` (defaults unchanged); `opensmile` in `requirements.txt`.
+- **Fix** (`f64d048`): parallel SVM jobs could not be unpickled in workers; nothing had been saved.
+- Results in `research/results/phase7/`, logs in `research/logs/phase7_*.log`.
+- **Correction, Phase 6:** the Emozionalmente k-grid is scored on 166 speakers, not 181. 181 speakers are
+  feasible, but 15 have exactly 10 clips and contribute no scored clip. `results/phase6/summary.md`
+  and its records still show the feasible count. Scored clips, scores and statistics are unchanged.
+- **Qualification, Phase 6:** "never hurts significantly" for m0 = 5 holds for same-language training only.

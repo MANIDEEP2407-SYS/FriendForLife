@@ -362,7 +362,8 @@ corpora. Speaker-independent GroupKFold(6), Protocol A (n0 = 5, m0 = 0, as pre-r
 | | WavLM Base+ | 0.776 | 0.796 ± 0.005 | — | 0.792 ± 0.014 | 0.816 ± 0.006 | — |
 | | WavLM Large | 0.804 | 0.822 ± 0.001 | — | 0.811 ± 0.007 | **0.841 ± 0.008** | — |
 
-Emozionalmente k-grid: pool 10, scored on the 181 speakers with more than 10 clips (4036 clips);
+Emozionalmente k-grid: pool 10, scored on the 166 speakers with more than 10 clips (4036 clips;
+181 speakers have at least 10, but 15 of them have exactly 10 and so no clip left to score);
 "all clips" covers all 431 speakers.
 
 ### Findings
@@ -408,4 +409,116 @@ calibration draws; full table in `research/results/phase6/confirm.md`.
   direction.
 - Conclusion: mean shrinkage of the speaker mean is a robust, language-independent fix for
   few-shot calibration. It never hurts significantly and helps substantially at small k.
+  (Phase 7 later limited this to same-language training: see §Phase 7, finding 8.)
   It is recommended for the deployed bot (Phase 9) and for later phases.
+
+## Phase 7 — Cross-language evaluation (EXP-007)
+
+Pre-registered in `research/configs/phase7.json` (commit `1149f13`) before any Phase 7 run.
+Full tables, UAR, per-emotion recalls and confusion matrices: `research/results/phase7/summary.md`;
+tests: `stats.md`; feature stability: `stability.md`. Nothing was tuned on any target, and no
+labelled target-language clip was used for training or selection.
+
+What each number means: **zero-shot language transfer** = the target language is absent from
+training and k = 0. **k > 0** = the same models plus k unlabelled clips of each target speaker, used
+only for that speaker's mean and variance. **Same-language reference** = speaker-independent
+GroupKFold(6) trained on labelled clips of other speakers of the target language, scored on the same clips.
+
+### Zero-shot macro-F1 (k = 0, mean over 3 evaluation draws)
+
+| System | English | French (CaFE) | Bangla (SUBESCO) | Italian (Emoz.) | **Mean of 4 languages** | Same-language mean | RAVDESS (LOCO) | CREMA-D (LOCO) |
+|---|---|---|---|---|---|---|---|---|
+| SVM plain (34) | 0.287 | 0.404 | 0.282 | 0.329 | **0.325** | 0.509 | 0.432 | 0.260 |
+| SVM graph (183) | 0.340 | 0.433 | 0.343 | 0.364 | **0.370** | 0.509 | 0.389 | 0.325 |
+| SVM plain + graph | 0.330 | 0.481 | 0.366 | 0.366 | **0.386** | 0.545 | 0.430 | 0.302 |
+| SVM eGeMAPS (88) | 0.316 | 0.444 | 0.370 | 0.349 | **0.370** | 0.541 | 0.434 | 0.273 |
+| TGAT | 0.342 | 0.441 | 0.329 | 0.342 | **0.363** | 0.498 | 0.380 | 0.317 |
+| WavLM Base+, MLP | 0.505 | 0.719 | 0.639 | 0.608 | **0.618** | — | 0.615 | 0.457 |
+| WavLM Large, linear | 0.504 | 0.784 | 0.675 | 0.552 | **0.629** | — | 0.720 | 0.487 |
+| WavLM Large, MLP | 0.524 | 0.809 | 0.692 | 0.584 | **0.652** | 0.785 | 0.687 | 0.535 |
+| WavLM Large + graph | 0.528 | 0.796 | 0.692 | 0.580 | **0.649** | — | 0.690 | 0.502 |
+| WavLM Large + TGAT | 0.589 | 0.720 | 0.660 | 0.580 | **0.637** | — | 0.677 | 0.581 |
+| Shuffled labels (control) | 0.205 | 0.159 | 0.242 | 0.195 | 0.200 | — | — | — |
+
+English = RAVDESS + CREMA-D, both held out. The LOCO columns keep the other English corpus in training.
+
+### With unlabelled speaker calibration at the largest k (20; 10 for Emozionalmente), m0 = 5
+
+| System | English | French | Bangla | Italian | Mean | Mean gain over k = 0 |
+|---|---|---|---|---|---|---|
+| SVM graph | 0.360 | 0.442 | 0.433 | 0.379 | 0.403 | +0.033 |
+| SVM eGeMAPS | 0.423 | 0.477 | 0.477 | 0.423 | 0.450 | +0.080 |
+| TGAT | 0.353 | 0.479 | 0.466 | 0.408 | 0.427 | +0.063 |
+| WavLM Large, MLP | 0.660 | 0.823 | 0.746 | 0.723 | **0.738** | +0.086 |
+| WavLM Large + TGAT | 0.626 | 0.792 | 0.704 | 0.673 | 0.699 | +0.062 |
+| WavLM Large, same-language reference | 0.847 | 0.809 | 0.880 | 0.861 | 0.849 | +0.064 |
+
+### Pre-registered tests (speaker bootstrap 95% CI, paired permutation, Holm over 11)
+
+| Test | A | B | Δ [95% CI] | p_Holm |
+|---|---|---|---|---|
+| P1 graph vs eGeMAPS | 0.370 | 0.370 | +0.000 [−0.024, +0.025] | 1.000 |
+| P2 plain+graph vs plain | 0.386 | 0.325 | +0.060 [+0.043, +0.076] | 0.002 |
+| P3 TGAT vs eGeMAPS | 0.363 | 0.370 | −0.006 [−0.028, +0.018] | 1.000 |
+| P4 WavLM-L+graph vs WavLM-L | 0.649 | 0.652 | −0.003 [−0.012, +0.005] | 1.000 |
+| P5 WavLM-L+TGAT vs WavLM-L | 0.637 | 0.652 | −0.015 [−0.025, −0.005] | 0.400 |
+| P6 WavLM-L vs eGeMAPS | 0.652 | 0.370 | +0.282 [+0.259, +0.308] | 0.002 |
+| P7 WavLM-L, largest k vs k = 0 | 0.738 | 0.652 | +0.086 [+0.074, +0.099] | 0.002 |
+| P8 eGeMAPS, largest k vs k = 0 | 0.450 | 0.370 | +0.080 [+0.064, +0.098] | 0.002 |
+| P9 m0 = 5 vs 0, smallest k (WavLM-L) | 0.706 | 0.649 | +0.057 [+0.045, +0.068] | 0.002 |
+| P10 m0 = 5 vs 0, largest k (WavLM-L) | 0.738 | 0.735 | +0.003 [−0.001, +0.008] | 1.000 |
+| P11 robustness: graph loss vs eGeMAPS loss | — | — | +0.033 [+0.006, +0.060] | 0.133 |
+
+### Answer to the central question: the hypothesis is not supported
+
+The pre-registered rule required P1 or P3, **and** P11, to be significantly positive. None is.
+
+1. **Graph features do not transfer better than eGeMAPS.** Their zero-shot scores are equal
+   (0.370 each) and TGAT is no better (0.363).
+2. **Graph features add nothing to WavLM across languages** (P4, P5). This repeats the Phase 4 result.
+   The bootstrap CI of P5 lies below zero but its permutation p is 0.080 before correction, so the
+   loss is not claimed as established. The effect is mixed: WavLM + TGAT gains +0.065 on English and
+   loses 0.089 on CaFE (uncorrected per-target values).
+3. **There is one positive graph result:** adding graph features to the 34 plain features helps
+   (+0.060, P2). They carry some transferable information that the small plain set lacks, but not more
+   than a standard 88-feature set has.
+4. **P11 points in the predicted direction but does not survive correction.** Graph features lose 0.139
+   when the language changes and eGeMAPS loses 0.172. The graph set starts from a lower
+   same-language score (0.509 vs 0.541), so a smaller drop does not mean a better system.
+5. **Emotion effects are less consistent across languages for graph features** (descriptive). The mean
+   cross-language correlation of effect vectors is 0.41 (graph), 0.45 (graph edges only), 0.59 (plain)
+   and 0.64 (eGeMAPS). Split-half reliability inside a corpus is 0.82, 0.84, 0.92 and 0.90, so lower
+   reliability may explain part of this gap, not obviously all of it.
+
+### Other findings
+
+6. **WavLM is by far the strongest zero-shot system** (+0.282 over eGeMAPS). It still loses 0.133 on
+   average against the same-language reference (0.652 vs 0.785).
+7. **Unlabelled speaker calibration helps across languages**: +0.086 for WavLM-L and +0.080 for eGeMAPS.
+   The WavLM gain on CaFE alone is small and uncertain (+0.014 [−0.013, +0.052]).
+8. **Mean shrinkage is not free on every target.** m0 = 5 helps at the smallest k on average (P9) and is
+   neutral at the largest k on average (P10). On English it is worse for WavLM-L from k = 5 on (k = 20:
+   −0.024 [−0.029, −0.018]). This is the risk named in the pre-registration: the prior comes from the
+   source languages. The Phase 6 statement that it "never hurts significantly" and is
+   "language-independent" holds for same-language training only.
+9. **English is the hardest target.** Failure patterns of zero-shot WavLM-L differ by language: English
+   "sad" has recall 0.27 and is mostly called calm (0.45); Italian "happy" has recall 0.47 and is mostly
+   called stressed (0.27); Bangla "stressed" is often called happy (0.27). On CaFE all recalls are ≥ 0.73.
+10. CaFE zero-shot (0.809) is above its same-language reference (0.707). The reference trains on only
+    10 speakers, while the cross-language model trains on 22,784 clips. Amount of data and language are
+    confounded in that comparison.
+
+### Limitations
+
+- Conditional on four languages and five acted corpora. A language is confounded with its corpus
+  (recording, actors, sentences, emotion definitions), so "language effect" here means language + corpus.
+- Same-language and cross-language training sets differ in size, which affects every
+  cross-vs-same-language comparison, including P11.
+- CaFE has 12 speakers; its per-target values are uncertain.
+- Zero-shot here means no target-language emotion data. WavLM was pre-trained on English speech, and any
+  exposure to these corpora is unknown.
+- Calibration clips are drawn from all emotions (Protocol A), which a deployed system cannot guarantee.
+
+Checks: 1,480 records, no duplicates, no non-finite prediction; shuffled-label control at chance
+(UAR 0.249); the same-language SVM reproduces the Phase 6 predictions exactly (Emozionalmente, k = 0)
+and the same-language WavLM-L scores are within 0.01 of Phase 6.
