@@ -121,3 +121,9 @@ Fixed in `research/configs/phase7.json` (commit `1149f13`) before any run.
   secondary and uncorrected.
 - **Stability analysis** (descriptive, uses labels of all corpora, informs no model): Pearson r between
   corpora of speaker-centred mood-vs-rest effect vectors, with split-half r as the reliability reference.
+
+## Phase 9 — Streaming simulation
+
+Configuration: `research/configs/phase9.json`. Speaker-grouped six-fold cross-validation on RAVDESS + CREMA-D with
+the deployed configuration retrained per fold. Test clips arrive in random order (3 orders), and each is normalised
+with earlier clips of the same speaker only. Speaker bootstrap (2000) and paired permutation (5000), seed 2029.

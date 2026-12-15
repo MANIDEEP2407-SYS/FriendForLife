@@ -38,8 +38,8 @@ A private AI friend you can talk to about anything. It runs on your own computer
      ```
    - Train both models (the second needs an NVIDIA GPU to finish in reasonable time):
      ```
-     python train_mood.py
-     python tgat.py
+     python train_mood.py --export
+     python tgat.py --export
      ```
 
 ## Run
@@ -55,7 +55,7 @@ In voice mode, press **Enter** once to start talking and **Enter** again when yo
 |---|---|
 | `/voice` | Switch between female and male voice |
 | `/mood` | Show the moods it has noticed in your voice |
-| `/private` | Toggle private mode (nothing saved, no web search) |
+| `/private` | Toggle private mode (nothing saved, no web search; forgotten when you switch it off) |
 | `/offline` | Toggle internet access |
 | `/forget` | Erase everything it remembers |
 | `/quit` | Exit |
@@ -68,21 +68,29 @@ In voice mode, press **Enter** once to start talking and **Enter** again when yo
 | `mood_graph.py` | Voice feature extraction, feature-relationship graphs, personal baseline |
 | `train_mood.py` | Trains and evaluates the graph-feature mood model on RAVDESS + CREMA-D (speaker-independent and cross-dataset) |
 | `tgat.py` | Temporal Graph Attention Network: a graph per 0.5 s window, GAT layers + GRU over time |
-| `results.md`, `results_tgat.md` | Evaluation results |
+| `results.md`, `results_tgat.md` | Historical results from the older evaluation, kept for the record |
 
-## Results (4 moods, 8,882 clips, 115 speakers, speakers never seen in training)
+## Results (4 moods; chance is about 0.25)
 
-| Model | Macro-F1 | Accuracy |
+Simulation of the live bot: messages arrive one at a time, and only earlier messages feed your voice baseline.
+All test speakers were unseen in training. Earlier versions of this page showed higher scores from an evaluation
+that also used the tested clips for the baseline.
+
+| Mood reader used by the bot | Macro-F1 | Accuracy |
 |---|---|---|
-| Plain voice stats, general | 0.565 | 0.581 |
-| Plain + graph features, personal baseline | 0.676 | 0.708 |
-| Temporal GAT alone, personal | 0.635 | 0.652 |
-| **Temporal GAT + graph-feature model, personal** (used by the bot) | **0.686** | **0.711** |
+| Acted English (RAVDESS + CREMA-D), without your baseline | 0.622 | 0.654 |
+| **Acted English, with the running baseline** | **0.675** | **0.704** |
+| Acted French / Bangla / Italian (languages it was not trained on) | 0.44 / 0.48 / 0.39 | 0.52 / 0.54 / 0.47 |
 
-Cross-dataset (train on one corpus, test on the other) drops to about 0.35–0.39, so expect lower accuracy on everyday speech. Chance is 0.25.
+About 1 in 4 mood hints is wrong on acted English. Everyday speech has not been tested and is probably harder.
+Voice mode and mood reading are English-only.
+
+Research report: [`research/RESULTS.md`](research/RESULTS.md), chatbot checks: [`research/PHASE9_CHATBOT.md`](research/PHASE9_CHATBOT.md),
+paper draft: [`paper/manuscript.md`](paper/manuscript.md).
 
 ## Notes
 
 - Mood detection is a rough guess, trained on acted speech. It's used only as a hint and never stated as fact.
+- If a message contains clear signs of danger or self-harm, the bot always shows a fixed message pointing to real help. It works by simple English keyword rules and will miss things.
 - This is not a replacement for professional help. If you're struggling, please reach out to someone you trust or a local helpline.
 - RAVDESS is licensed CC BY-NC-SA 4.0 (non-commercial use only), so models trained on it carry the same restriction. CREMA-D is under the Open Database License (ODbL).

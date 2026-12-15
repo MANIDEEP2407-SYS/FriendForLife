@@ -129,6 +129,9 @@ are removed from evaluation in B, which changes the class mix towards "stressed"
    normalisation scores 0.669 (SVM, both) and 0.677 (GradBoost, both). Honest k = 20 calibration
    scores 0.644 and 0.647: an inflation of about 0.025–0.03 macro-F1 even against the
    best leak-free setting, and about 0.07 against the uncalibrated model.
+   *Note added 2026-12-16:* the historical procedure also uses more clips per speaker (60–82 instead
+   of 20), so the 0.025–0.03 gap mixes leakage with more calibration data. It is an upper bound on
+   the leak itself.
 2. **Personalisation still helps, but needs enough clips.** With 20 label-independent clips
    per speaker, macro-F1 improves by +0.044 (SVM, both), +0.039 (GradBoost, both) and +0.055
    (TGAT+SVM) over k = 0.
@@ -410,7 +413,7 @@ calibration draws; full table in `research/results/phase6/confirm.md`.
 - Conclusion: mean shrinkage of the speaker mean is a robust, language-independent fix for
   few-shot calibration. It never hurts significantly and helps substantially at small k.
   (Phase 7 later limited this to same-language training: see §Phase 7, finding 8.)
-  It is recommended for the deployed bot (Phase 9) and for later phases.
+  It was recommended for the deployed bot, but the Phase 9 simulation did not support that.
 
 ## Phase 7 — Cross-language evaluation (EXP-007)
 
@@ -522,3 +525,14 @@ The pre-registered rule required P1 or P3, **and** P11, to be significantly posi
 Checks: 1,480 records, no duplicates, no non-finite prediction; shuffled-label control at chance
 (UAR 0.249); the same-language SVM reproduces the Phase 6 predictions exactly (Emozionalmente, k = 0)
 and the same-language WavLM-L scores are within 0.01 of Phase 6.
+
+## Phase 8 — Naturalistic speech
+
+Not run. IEMOCAP and MSP-Podcast need an agreement from the owner or their institution. See `PHASE8_ACCESS.md`.
+
+## Phase 9 — Chatbot validation (EXP-009)
+
+Separate from the SER claims; full report in `PHASE9_CHATBOT.md`. In a streaming simulation the deployed mood
+reader scores 0.675 macro-F1 on unseen acted English speakers and 0.39–0.48 on the other languages. Shrinking the
+live baseline does not help (−0.007 [−0.014, 0.000], p = 0.051). Six defects in privacy, storage, error handling
+and distress handling were found and fixed.
