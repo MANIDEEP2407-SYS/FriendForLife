@@ -137,8 +137,9 @@ def _svm_job(i, target, kind, k, seed, m0, splits=None):
 
 def _run_parallel(jobs, n_jobs):
     from joblib import Parallel, delayed
+    import phase7_run                     # by module name: the cached data() cannot be sent from __main__
     yield from Parallel(n_jobs=n_jobs, return_as="generator_unordered")(
-        delayed(_svm_job)(i, *j) for i, j in enumerate(jobs))
+        delayed(phase7_run._svm_job)(i, *j) for i, j in enumerate(jobs))
 
 
 def part_svm(n_jobs):
