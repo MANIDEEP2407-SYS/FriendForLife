@@ -15,8 +15,8 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | [x] `733eab0`, `bb58810`, `e0936b0` | [x] |
 | 7 Cross-language generalisation | | | [x] | [x] 74/74 | [x] | [x] | [x] `1149f13`, `f64d048`, `6e97406` | [x] |
 | 8 Naturalistic validation | **blocked: no dataset access** | | | | | [x] access check | [x] `a7ccadb` | [x] |
-| 9 Chatbot validation | | | [x] | [x] 127/127 | [x] | [x] | [x] `5782a8f` | pending (GitHub sign-in) |
-| 10 Manuscript | | | [x] draft | tables checked against records | owner review pending | [x] | [x] this commit | pending (GitHub sign-in) |
+| 9 Chatbot validation | | | [x] | [x] 127/127 | [x] | [x] | [x] `5782a8f` | [x] |
+| 10 Manuscript | | | [x] draft | tables checked against records | owner review pending | [x] | [x] `f80ccaa` | [x] |
 
 ---
 
@@ -314,7 +314,7 @@ No experiment was run. Protocol for later use: `PHASE8_ACCESS.md`.
 **Known limitations:** no user study; distress rules are English keyword patterns tested on the prompts that led to
 them; the first language-model run was stopped by a time limit before saving and was rerun.
 
-**Commit hash / push status:** `5782a8f`; push waiting for the owner's GitHub sign-in on 2026-12-16
+**Commit hash / push status:** `5782a8f`; pushed 2026-12-16, verified with `git ls-remote`
 
 **Next step:** Phase 10.
 
