@@ -13,9 +13,9 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | [x] `5d6d4e4`, `8e0c2c6` | [x] |
 | 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | [x] `249f9e0` | [x] |
 | 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | [x] `733eab0`, `bb58810`, `e0936b0` | [x] |
-| 7 Cross-language generalisation | | | [x] | [x] 74/74 | [x] | [x] | [x] `1149f13`, `f64d048`, (hash recorded after the push) | recorded after the push |
-| 8 Naturalistic validation | [x] | | | | | | | |
-| 9 Chatbot validation | [x] | | | | | | | |
+| 7 Cross-language generalisation | | | [x] | [x] 74/74 | [x] | [x] | [x] `1149f13`, `f64d048`, `6e97406` | [x] |
+| 8 Naturalistic validation | **blocked: no dataset access** | | | | | [x] access check | [x] `a7ccadb` | [x] |
+| 9 Chatbot validation | | | [x] | [x] 127/127 | [x] | [x] | [x] (next commit) | pending |
 | 10 Manuscript | [x] | | | | | | | |
 
 ---
@@ -290,9 +290,33 @@ saved records were validated after each pause. Phase 6 speaker count corrected (
 **Results:** `RESULTS.md` §Phase 7. The central hypothesis (graphs are more robust across languages) is
 **not supported**. WavLM transfers best, and unlabelled speaker calibration helps across languages.
 
-**Commit hash / push status:** (hash recorded after the push); recorded after the push
+**Commit hash / push status:** `1149f13` (pre-registration), `f64d048`, `6e97406` (results); pushed 2026-12-16, verified with `git ls-remote`.
 
 **Next step:** Phase 8 needs IEMOCAP or MSP-Podcast, which the owner must request; then Phase 9.
+
+---
+
+## Step 8.1 — Access check for natural speech
+
+IEMOCAP and MSP-Podcast are not available on this machine and need an agreement only the owner can make.
+No experiment was run. Protocol for later use: `PHASE8_ACCESS.md`.
+
+---
+
+## Step 9.1 — Chatbot validation
+
+**Files changed:** see `CHANGELOG.md` §Phases 8 and 9.
+
+**Tests executed:** `python -m pytest tests -q`: 127 passed. Five of the new tests failed first and confirmed real defects.
+
+**Results:** `PHASE9_CHATBOT.md`.
+
+**Known limitations:** no user study; distress rules are English keyword patterns tested on the prompts that led to
+them; the first language-model run was stopped by a time limit before saving and was rerun.
+
+**Commit hash / push status:** hash recorded in the next commit
+
+**Next step:** Phase 10.
 
 ## Owner actions pending
 

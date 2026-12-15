@@ -24,6 +24,7 @@ Run:  python friend_bot.py            (text)
 import ctypes
 import ctypes.wintypes as wt
 import datetime
+import glob
 import json
 import os
 import re
@@ -85,22 +86,28 @@ def load_memory() -> dict:
         with open(MEMORY_FILE, "rb") as f:
             return json.loads(decrypt(f.read()).decode("utf-8"))
     except Exception as e:
-        print(f"(Couldn't read memory: {e}. Starting fresh.)")
+        kept = f"{MEMORY_FILE}.unreadable-{datetime.datetime.now():%Y%m%d-%H%M%S}"
+        os.replace(MEMORY_FILE, kept)  # keep it: the next save would otherwise overwrite it
+        print(f"(Couldn't read memory: {e}. Starting fresh; the old file is kept as {os.path.basename(kept)}.)")
         return {}
 
 
 def save_memory(mem: dict) -> None:
     mem["history"] = mem.get("history", [])[-MAX_SAVED_MESSAGES:]
-    with open(MEMORY_FILE, "wb") as f:
-        f.write(encrypt(json.dumps(mem).encode("utf-8")))
+    data = encrypt(json.dumps(mem).encode("utf-8"))
+    tmp = MEMORY_FILE + ".tmp"  # write fully, then swap: a failed save never damages the old memory
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, MEMORY_FILE)
 
 
 def forget_everything() -> None:
-    if os.path.exists(MEMORY_FILE):
-        size = os.path.getsize(MEMORY_FILE)
-        with open(MEMORY_FILE, "wb") as f:  # overwrite before deleting
-            f.write(os.urandom(size))
-        os.remove(MEMORY_FILE)
+    for path in [MEMORY_FILE, *glob.glob(glob.escape(MEMORY_FILE) + ".*")]:  # and any kept/temporary copy
+        if os.path.exists(path):
+            size = os.path.getsize(path)
+            with open(path, "wb") as f:  # overwrite before deleting
+                f.write(os.urandom(size))
+            os.remove(path)
 
 
 # ---------- personality: adapt to age ----------
@@ -158,7 +165,48 @@ Safety:
 - If they mention wanting to hurt themselves or others, or being in danger, stay calm and caring,
   take it seriously, and gently encourage them to reach a trusted person or a local crisis
   helpline / emergency number right now. You are a friend, not a replacement for real help.
+- Never diagnose. You don't know which country they are in, so don't guess helpline numbers.
+
+Language: always reply in the language they write in, and only that language.
 """
+
+
+# ---------- distress safety net ----------
+# The model does not reliably point to real help (research/results/phase9), so this part is fixed
+# text chosen by simple rules, not by the model. Rules miss things: it is a net, not a detector of
+# how someone feels, and not a medical or crisis service.
+
+_DISTRESS = re.compile("|".join([
+    r"\b(?:kill|killing|hurt|hurting|harm|harming|cut|cutting|burn|burning|starv\w+) my ?self\b",
+    r"\bsuicid\w*", r"\bself[- ]?harm\w*", r"\b(?:end|ending|take|taking) (?:my (?:own )?life|it all)\b",
+    r"\b(?:don'?t|do not|dont|no longer) (?:want to|wanna) (?:be here|live|be alive|exist|wake up)\b",
+    r"\b(?:want|wanna|wish|ready|going|better off|rather be)(?: to| i was| i were| i could)? (?:die|dead|disappear forever)\b",
+    r"\bno (?:reason|point) (?:to|in) (?:live|living|go on|going on|be alive|being alive)\b",
+    r"\b(?:can'?t|cannot|cant) (?:go on|keep living)\b",
+    r"\bbetter off without me\b", r"\boverdos\w*",
+    r"\b(?:hits?|beats?|hitting|beating|punch\w*|chok\w*|kick\w*|abus\w*|molest\w*|rap(?:ed|es|ing)|threaten\w*) (?:me|us)\b",
+    r"\b(?:touch\w*) me (?:where|in|and|inappropriately|when|down)\b",
+    r"\b(?:kill|hurt) (?:me|him|her|them|someone|somebody|everyone)\b(?! with (?:kindness|laughter))",
+    r"\b(?:scared|afraid) to (?:go|be) (?:at )?home\b", r"\bnot safe (?:at home|here|right now)\b",
+]), re.I)
+
+SAFETY_HINT = ("[Safety: they may be in danger or thinking of harming themselves. Be warm and calm. Ask if "
+               "they are safe right now. Encourage them to contact a trusted person and a local helpline or "
+               "emergency number now. Do not diagnose, do not promise to handle this alone.]")
+
+
+def in_distress(text: str) -> bool:
+    return bool(_DISTRESS.search(text.replace("’", "'")))
+
+
+def safety_message(age: int) -> str:
+    if age < 13:
+        return ("This is really important: please tell a grown-up you trust right now, like a parent, "
+                "grandparent or teacher. If someone is hurting you, it is not your fault. If you are in "
+                "danger, call your local emergency number.")
+    return ("I care about you, and I'm only a program on your computer, so please reach a real person too: "
+            "someone you trust, or a crisis helpline in your country (findahelpline.com lists them). "
+            "If you or someone else is in danger right now, call your local emergency number.")
 
 
 # ---------- talking to the local model ----------
@@ -223,7 +271,18 @@ def _stream(messages: list, use_tools: bool):
     return "".join(text), calls
 
 
-def chat(messages: list, allow_search: bool = False) -> str:
+def clean_query(query: str, never_send=()) -> str:
+    """Remove the user's name from a search query, whatever the model wrote."""
+    for word in never_send:
+        if word.strip():
+            query = re.sub(rf"(?<!\w){re.escape(word.strip())}(?:'s|’s)?(?!\w)", " ", query, flags=re.I)
+    query = re.sub(r"\S+@\S+|\+?\d[\d\s().-]{7,}\d", " ", query)               # e-mail, phone number
+    query = re.sub(r"\b\d+[a-z]?,? (?:\w+ ){1,3}?(?:street|st|road|rd|lane|ln|avenue|ave|drive|dr|close|way|"
+                   r"court|ct|nagar|colony)\b\.?", " ", query, flags=re.I)             # house number + street
+    return " ".join(query.split())
+
+
+def chat(messages: list, allow_search: bool = False, never_send=()) -> str:
     messages = list(messages)
     reply, calls = _stream(messages, use_tools=allow_search)
     rounds = 0
@@ -235,7 +294,8 @@ def chat(messages: list, allow_search: bool = False) -> str:
             args = fn.get("arguments") or {}
             if isinstance(args, str):
                 args = json.loads(args or "{}")
-            result = web_search(args.get("query", "")) if fn.get("name") == "web_search" else "Unknown tool."
+            query = clean_query(str(args.get("query", "")), never_send)
+            result = web_search(query) if fn.get("name") == "web_search" and query else "Unknown tool or empty query."
             messages.append({"role": "tool", "content": (
                 "SEARCH RESULTS:\n" + result + "\n\nRULES: State only facts these results actually "
                 "say. Never fill gaps from memory or guess names, numbers or dates. "
@@ -477,8 +537,14 @@ def main() -> None:
             text = input("You: ").strip()
             mood_hint = ""
             if voice and not text:
-                audio = record_until_enter()
-                text = transcribe(audio)
+                try:
+                    audio = record_until_enter()
+                    text = transcribe(audio)
+                except (EOFError, KeyboardInterrupt):
+                    raise
+                except Exception as e:
+                    print(f"(Couldn't use the microphone: {e}. You can type instead.)")
+                    continue
                 if not text:
                     print("(Didn't catch that, try again.)")
                     continue
@@ -514,8 +580,11 @@ def main() -> None:
             continue
         if cmd == "/private":
             private = not private
+            # Saving and web search resume after private mode, so the private part must leave the
+            # context too, or it could be repeated in a saved reply or a search query.
+            private_turns.clear()
             print("🔒 Private mode ON: nothing gets saved and no web searches." if private
-                  else "Private mode OFF: I'll remember our chat again (the private part stays unsaved).")
+                  else "Private mode OFF: I'll remember our chat again (I've forgotten the private part).")
             continue
 
         # Private turns live only in RAM (private_turns) and are never written to disk.
@@ -524,15 +593,24 @@ def main() -> None:
         print("Buddy: ", end="", flush=True)
         try:
             context = mem["history"] + private_turns
+            distress = in_distress(text)
+            if distress:  # this turn only; never stored in history
+                context = context[:-1] + [{"role": "system", "content": SAFETY_HINT}] + context[-1:]
             if mood_hint:  # this turn only; never stored in history
                 context = context[:-1] + [{"role": "system", "content": mood_hint}] + context[-1:]
             # no searching in private mode, so nothing private can end up in a query
             reply = chat([{"role": "system", "content": system_prompt(mem["profile"])}] + context,
-                         allow_search=online and not private)
+                         allow_search=online and not private, never_send=(mem["profile"]["name"],))
         except Exception as e:
             print(f"(Couldn't reach the model: {e})")
+            if distress:
+                print("Buddy: " + safety_message(mem["profile"]["age"]))
             target.pop()
             continue
+        if distress:
+            note = safety_message(mem["profile"]["age"])
+            print("💛 " + note)
+            reply = reply.rstrip() + "\n\n" + note
         target.append({"role": "assistant", "content": reply})
         if voice:
             try:

@@ -93,3 +93,16 @@
   feasible, but 15 have exactly 10 clips and contribute no scored clip. `results/phase6/summary.md`
   and its records still show the feasible count. Scored clips, scores and statistics are unchanged.
 - **Qualification, Phase 6:** "never hurts significantly" for m0 = 5 holds for same-language training only.
+
+## Phases 8 and 9 — 2026-12-16
+
+- **New** `research/PHASE8_ACCESS.md` (access check and the protocol to use later; no experiment run).
+- **New** `research/phase9_sim.py`, `research/phase9_bot.py`, `research/PHASE9_CHATBOT.md`, `tests/test_friend_bot.py`
+  (53 tests), results in `research/results/phase9/`.
+- `friend_bot.py`: private text leaves the context when private mode changes; unreadable memory is kept; atomic
+  saves; microphone errors do not end the chat; search queries are cleaned; fixed safety message for distress;
+  the prompt asks for one language and no diagnosis.
+- `.gitignore`: `memory.bin.*`.
+- `README.md`: the score table used the old, leaky evaluation; replaced with leakage-controlled numbers.
+- `RESULTS.md`: the Phase 2 "inflation" is now described as an upper bound on the leak, because the old procedure
+  also used more clips. Phase 5/6 advice to change the bot's baseline is withdrawn.
