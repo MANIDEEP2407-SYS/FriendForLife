@@ -9,10 +9,10 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 0 Audit & baseline reproduction | | | [x] | n/a (no code under test) | [x] | [x] | [x] `62e2eef` | [x] |
 | 1 Leakage-free calibration | | | [x] | [x] 35/35 | smoke only (full runs = Phase 2) | [x] | [x] `336930f` | [x] |
 | 2 Leak-free reproduction | | | [x] | [x] 35/35 (unchanged) | [x] | [x] | [x] `3d07453` | [x] |
-| 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | see Step 3.1 | pending (owner: push next morning) |
-| 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | `5d6d4e4` (code) + Step 4.1 | pending (morning) |
-| 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | see Step 5.1 | pending (morning) |
-| 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | see Step 6.1 | pending (morning) |
+| 3 WavLM baseline | | | [x] | [x] 46/46 | [x] | [x] | [x] `ba07873` | [x] |
+| 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | [x] `5d6d4e4`, `8e0c2c6` | [x] |
+| 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | [x] `249f9e0` | [x] |
+| 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | [x] `733eab0`, `bb58810`, `e0936b0` | [x] |
 | 7 Cross-language generalisation | [x] | | | | | | | |
 | 8 Naturalistic validation | [x] | | | | | | | |
 | 9 Chatbot validation | [x] | | | | | | | |
@@ -174,9 +174,9 @@ protocol. The k = 2 dip persists. Cross-corpus improves strongly.
 **Known limitations:** possible pre-training exposure to public acted corpora; untuned head;
 single partition; no significance tests yet.
 
-**Commit hash:** see Step 3.1 commit (recorded at push time).
+**Commit hash:** `ba07873`
 
-**Push status:** not pushed yet. Per the owner's instruction, pushing waits until the morning.
+**Push status:** pushed 2026-12-15 to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 4: WavLM + graph fusion.
 
@@ -198,7 +198,7 @@ WavLM alone, and late fusion is worse in 59 or 60 of 60 cells per system.
 **Known limitations:** only one early-fusion architecture; no learned or nested late-fusion
 weights (not pre-registered); frozen encoder.
 
-**Commit hash / push status:** local commit, push pending (owner instruction: push in the morning).
+**Commit hash / push status:** `5d6d4e4` (code), `8e0c2c6` (results); pushed 2026-12-15 to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 5: statistics and ablations.
 
@@ -224,7 +224,7 @@ small-k dip.
 at 0.0002 (5000 permutations). Ablations reuse the same folds as the main results, so they are
 analyses and not a basis for re-selecting the reported configuration.
 
-**Commit hash / push status:** local commit, push pending (morning).
+**Commit hash / push status:** `249f9e0`; pushed 2026-12-15 to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 6: multilingual corpora.
 
@@ -249,7 +249,7 @@ was fixed (`249f9e0`) and extraction re-run before any result.
 
 **Results:** `RESULTS.md` §Phase 6. The English findings replicate in three more languages.
 
-**Commit hash / push status:** local commit, push pending (morning).
+**Commit hash / push status:** `733eab0`; pushed 2026-12-15 to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Step 6.2: confirmatory test of mean shrinkage on these corpora; then Phase 7.
 
@@ -266,12 +266,11 @@ was fixed (`249f9e0`) and extraction re-run before any result.
 **Results:** `RESULTS.md` §Step 6.2. H1 is confirmed in 5 of 6 tests. H2 holds on CaFE and
 SUBESCO by point estimate; on Emozionalmente m0 = 5 still helps at its largest k (10).
 
-**Commit hash / push status:** local commit, push pending (morning).
+**Commit hash / push status:** `bb58810` (pre-registration), `e0936b0` (results); pushed 2026-12-15 to `origin/research/leakage-free-ser`, verified with `git ls-remote`.
 
 **Next step:** Phase 7 (cross-language generalisation). Not started: the owner asked for Phases 3–6
 tonight, so the next step is the owner's review.
 
-## Owner actions pending (morning of 2026-12-15)
+## Owner actions pending
 
-1. Push all local commits on `research/leakage-free-ser` and verify with `git ls-remote`.
-2. Review Phases 3–6, then decide on Phase 7.
+1. Review Phases 3–6, then decide on Phase 7.
