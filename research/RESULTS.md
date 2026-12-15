@@ -207,9 +207,10 @@ labels to predictions. This matches the unit tests in `tests/test_wavlm_calibrat
 
 ### Findings
 
-1. **Frozen WavLM beats the hand-crafted graph pipeline by a wide margin**: +0.17 to +0.21
-   macro-F1 over SVM on `both`, and +0.14 to +0.18 over the TGAT+SVM fusion, at every k and in
-   every protocol. The gap is about 6–30× the calibration-seed SD.
+1. **Frozen WavLM beats the hand-crafted graph pipeline by a wide margin** at every k and in
+   every protocol (mean paired Δ per setting): over SVM on `both`, +0.17 to +0.21 (Protocol A),
+   +0.15 to +0.20 (B) and +0.10 to +0.12 (B, CREMA-D only); over TGAT+SVM, +0.14 to +0.18,
+   +0.11 to +0.17 and +0.09 to +0.11.
 2. **Large beats Base+** by +0.02 to +0.03 within corpus, and by up to +0.06 for
    RAVDESS → CREMA-D at k = 20.
 3. **k-shot calibration still helps WavLM** at k ≥ 10: Large +0.049 at k = 20.
@@ -259,7 +260,7 @@ Paired Δ against WavLM alone, over all 60 (checkpoint × protocol × k × seed)
 | Late WavLM+TGAT | −0.020 | −0.037 … 0.000 | 1 / 60 |
 | Late WavLM+TGAT+SVM | −0.035 | −0.053 … −0.014 | 0 / 60 |
 
-Cross-corpus at k = 20: early fusion −0.010 to −0.034, late WavLM+SVM −0.042 to −0.066
+Cross-corpus at k = 20: early fusion −0.010 to −0.034, late WavLM+SVM −0.042 to −0.088
 (see `summary.md`).
 
 ### Findings (negative result)
@@ -267,7 +268,7 @@ Cross-corpus at k = 20: early fusion −0.010 to −0.034, late WavLM+SVM −0.0
 1. **The graph/prosodic features add no information beyond frozen WavLM.** Early fusion, where
    the head is given both and can learn to ignore the extra block, is level with WavLM alone
    (mean −0.002; formal test in Phase 5).
-2. **Unweighted late fusion hurts** in every cell. The weaker systems (0.6–0.67) pull the
+2. **Unweighted late fusion hurts** in 179 of 180 cells (the exception is +0.0004). The weaker systems (0.6–0.67) pull the
    average down. Tuning fusion weights could reduce the loss, but weights tuned on test folds
    would be leakage. A nested tuning scheme was not pre-registered and was not run.
 3. Fusion also does not improve cross-corpus robustness; it makes it slightly worse.
@@ -367,11 +368,11 @@ Emozionalmente k-grid: pool 10, scored on the 181 speakers with more than 10 cli
 ### Findings
 
 1. **The English conclusions replicate in French, Bangla and Italian.** Frozen WavLM beats the
-   hand-crafted SVM by +0.19 to +0.29 macro-F1 at k = 0, and Large beats Base+ by +0.03 to +0.07.
+   hand-crafted SVM by +0.17 to +0.29 macro-F1 at k = 0, and Large beats Base+ by +0.03 to +0.06.
 2. **k-shot calibration helps at k ≥ 10 in every language**: WavLM Large +0.093 (CaFE),
    +0.069 (SUBESCO) and +0.019 (Emozionalmente, k = 10).
 3. **The small-k dip under the pre-registered m0 = 0 also replicates**: k = 2 lowers scores on
-   CaFE and SUBESCO, and k = 5 on Emozionalmente. This is the setting that Phase 5 found mean
+   CaFE (WavLM only; the SVM is flat) and SUBESCO, and k = 5 on Emozionalmente. This is the setting that Phase 5 found mean
    shrinkage fixes. A confirmatory test on these new corpora follows (Step 6.2).
 4. The hand-crafted pipeline transfers poorly to other languages (CaFE 0.45, Emozionalmente 0.52),
    while WavLM stays at 0.65–0.81 without calibration.

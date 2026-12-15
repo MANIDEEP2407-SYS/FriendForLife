@@ -72,3 +72,12 @@
   feature and WavLM caches in git-ignored `data/multilingual/`), `tests/test_multilingual.py`,
   `research/phase6_run.py`, `research/configs/phase6.json`, `research/PHASE6_DATA.md`.
 - Results in `research/results/phase6/`.
+
+## Corrections — 2026-12-15
+
+- `RESULTS.md`: ranges quoted in the findings text were recomputed from the result records. Phase 3
+  Δ ranges are now given per protocol (the old text applied the Protocol A range to all protocols);
+  Phase 4 cross-corpus late fusion is −0.042 to −0.088 (was −0.066), and late fusion is worse in
+  179 of 180 cells (was "every cell"); Phase 6 WavLM vs SVM is +0.17 to +0.29 (was +0.19).
+  The commit messages of `8e0c2c6` and `733eab0` still carry the old wording. No result, table or
+  conclusion changed.
