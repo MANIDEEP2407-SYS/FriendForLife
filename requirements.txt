@@ -12,3 +12,4 @@ joblib
 torch
 pytest
 transformers
+opensmile

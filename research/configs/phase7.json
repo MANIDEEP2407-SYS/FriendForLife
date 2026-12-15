@@ -1,0 +1,67 @@
+{
+  "_comment": "Phase 7 cross-language evaluation. Written and committed BEFORE any Phase 7 result. All model hyperparameters are those of Phases 2-4; nothing is tuned on any target. No labelled target-language clip is ever used for training, early stopping or selection.",
+  "corpora": ["ravdess", "cremad", "cafe", "subesco", "emozionalmente"],
+  "targets": {
+    "lolo_en":             {"protocol": "LOLO", "test": ["ravdess", "cremad"], "train": ["cafe", "subesco", "emozionalmente"], "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "cafe":                {"protocol": "LOLO=LOCO", "test": ["cafe"], "train": ["ravdess", "cremad", "subesco", "emozionalmente"], "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "subesco":             {"protocol": "LOLO=LOCO", "test": ["subesco"], "train": ["ravdess", "cremad", "cafe", "emozionalmente"], "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "emozionalmente":      {"protocol": "LOLO=LOCO", "test": ["emozionalmente"], "train": ["ravdess", "cremad", "cafe", "subesco"], "pool_size": 10, "k": [0, 5, 10]},
+    "loco_ravdess":        {"protocol": "LOCO", "test": ["ravdess"], "train": ["cremad", "cafe", "subesco", "emozionalmente"], "pool_size": 20, "k": [0, 2, 5, 10, 20]},
+    "loco_cremad":         {"protocol": "LOCO", "test": ["cremad"], "train": ["ravdess", "cafe", "subesco", "emozionalmente"], "pool_size": 20, "k": [0, 2, 5, 10, 20]}
+  },
+  "language_targets": ["lolo_en", "cafe", "subesco", "emozionalmente"],
+  "terminology": {
+    "zero-shot language transfer": "LOLO target, k = 0: no target-language data of any kind",
+    "few-shot speaker calibration": "k > 0 unlabelled clips of the target speaker set its mean/std only; no weights are updated",
+    "speaker-independent transfer": "within-language GroupKFold reference",
+    "supervised target-language adaptation": "not performed, except that the within-language reference is trained on labelled target-language data of other speakers"
+  },
+  "systems_svm": ["plain", "graph", "both", "egemaps"],
+  "systems_wavlm": {
+    "large": ["linear", "mlp", "mlp+graph"],
+    "base_plus": ["mlp"]
+  },
+  "egemaps": "openSMILE 2.6.0 eGeMAPSv02 functionals (88), 16 kHz, same SVM as the other feature sets",
+  "wavlm_linear": "learned layer weights + dropout + one linear layer; all other head settings unchanged",
+  "wavlm_graph": "early fusion with the 183 graph features (Phase 4 used the 217 'both' features)",
+  "wavlm_tgat": "unweighted probability average of WavLM-large mlp and TGAT",
+  "tgat": "Phase 2 settings; mean shrinkage m0 is expressed in clips and converted to windows with the mean number of windows per training clip",
+  "mean_shrink_main": 5.0,
+  "mean_shrink_sensitivity": {"m0": 0.0, "systems": ["plain", "graph", "both", "egemaps", "wavlm-large_mlp"]},
+  "shrink_n0": 5.0,
+  "calibration_protocol": "A",
+  "calibration_seeds": [0, 1, 2],
+  "model_seeds": [0, 1],
+  "within_reference": "GroupKFold(6) inside the target language on the same scored clips; k = 0 and the largest k, m0 = 5; SVM x 4 feature sets and WavLM-large mlp; TGAT at k = 0 only. For the LOCO English targets the reference is the joint English CV restricted to that corpus.",
+  "label_shuffle_control": "WavLM-large mlp, k = 0, language targets, training labels permuted",
+  "statistics": {
+    "statistic": "macro-F1 per target language, averaged over the 4 language targets and the 3 calibration seeds",
+    "resampling": "speakers within corpus; bootstrap 2000 (95% percentile CI), paired speaker-level permutation 5000 (two-sided)",
+    "seed": 2027,
+    "correction": "Holm over the primary family",
+    "kmax": "20 (10 for emozionalmente)",
+    "kmin": "2 (5 for emozionalmente)",
+    "inference_note": "conditional on these four languages and corpora; languages are not resampled",
+    "primary_family": {
+      "P1 graph vs eGeMAPS, zero-shot": ["svm-graph@0", "svm-egemaps@0"],
+      "P2 plain+graph vs plain, zero-shot": ["svm-both@0", "svm-plain@0"],
+      "P3 TGAT vs eGeMAPS, zero-shot": ["tgat@0", "svm-egemaps@0"],
+      "P4 WavLM-L+graph vs WavLM-L, zero-shot": ["wavlm-large_mlp+graph@0", "wavlm-large_mlp@0"],
+      "P5 WavLM-L+TGAT vs WavLM-L, zero-shot": ["wavlm_tgat@0", "wavlm-large_mlp@0"],
+      "P6 WavLM-L vs eGeMAPS, zero-shot": ["wavlm-large_mlp@0", "svm-egemaps@0"],
+      "P7 WavLM-L calibration kmax vs k0": ["wavlm-large_mlp@max", "wavlm-large_mlp@0"],
+      "P8 eGeMAPS calibration kmax vs k0": ["svm-egemaps@max", "svm-egemaps@0"],
+      "P9 WavLM-L m0=5 vs m0=0 at kmin": ["wavlm-large_mlp@min", "wavlm-large_mlp@min@m0"],
+      "P10 WavLM-L m0=5 vs m0=0 at kmax": ["wavlm-large_mlp@max", "wavlm-large_mlp@max@m0"]
+    },
+    "robustness_test": "P11, in the same Holm family: (graph cross - graph within) - (eGeMAPS cross - eGeMAPS within), zero-shot; positive = graph loses less when the language changes"
+  },
+  "decision_rule": "The central hypothesis (feature-relationship graphs are more robust across languages) is supported only if P1 or P3 is significantly positive AND P11 is significantly positive. Graphs add to WavLM only if P4 or P5 is significantly positive. Otherwise it is reported as not supported.",
+  "expectation_m0": "m0 = 5 pulls a speaker's mean towards the SOURCE-language mean. That prior may be wrong in a new language, so m0 = 5 may help at kmin and hurt at kmax; both settings are reported whatever the outcome.",
+  "stability_analysis": {
+    "role": "descriptive only; uses labels of all corpora, no model or choice depends on it",
+    "effect": "speaker-centred standardised mean difference (mood vs rest) per feature, speakers with >= 8 clips",
+    "measure": "Pearson r of effect vectors across features between corpora, averaged over moods; split-half (speaker) r inside each corpus, 20 splits, as reliability",
+    "feature_sets": ["plain", "graph", "graph_edges", "egemaps"]
+  }
+}
