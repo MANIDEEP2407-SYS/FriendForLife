@@ -1,0 +1,280 @@
+54 classical jobs
+cv_plain_SVM_A_k0_s1                     F1=0.569 UAR=0.610 [96s]
+cv_plain_SVM_A_k2_s1                     F1=0.495 UAR=0.527 [96s]
+cv_plain_SVM_A_k5_s1                     F1=0.552 UAR=0.580 [96s]
+cv_plain_SVM_A_k10_s1                    F1=0.587 UAR=0.622 [96s]
+cv_plain_SVM_A_k20_s1                    F1=0.616 UAR=0.652 [96s]
+cv_plain_SVM_A_k0_s0                     F1=0.564 UAR=0.602 [97s]
+cv_plain_SVM_A_k2_s0                     F1=0.500 UAR=0.530 [97s]
+cv_plain_SVM_A_k5_s0                     F1=0.563 UAR=0.598 [97s]
+cv_plain_SVM_A_k10_s0                    F1=0.590 UAR=0.619 [98s]
+cv_plain_SVM_A_k20_s0                    F1=0.605 UAR=0.637 [98s]
+cv_plain_SVM_A_k0_s2                     F1=0.562 UAR=0.603 [98s]
+cv_plain_SVM_A_k2_s2                     F1=0.495 UAR=0.520 [98s]
+cv_plain_SVM_A_k5_s2                     F1=0.540 UAR=0.577 [98s]
+cv_plain_SVM_A_k10_s2                    F1=0.581 UAR=0.619 [98s]
+cv_plain_SVM_A_k20_s2                    F1=0.605 UAR=0.640 [98s]
+cv_plain_GradBoost_A_k0_s0               F1=0.564 UAR=0.569 [117s]
+cv_plain_GradBoost_A_k2_s0               F1=0.505 UAR=0.507 [117s]
+cv_plain_GradBoost_A_k5_s0               F1=0.549 UAR=0.554 [117s]
+cv_plain_GradBoost_A_k10_s0              F1=0.580 UAR=0.580 [117s]
+cv_plain_GradBoost_A_k20_s0              F1=0.602 UAR=0.605 [117s]
+cv_plain_GradBoost_A_k0_s2               F1=0.556 UAR=0.563 [117s]
+cv_plain_GradBoost_A_k2_s2               F1=0.492 UAR=0.489 [117s]
+cv_plain_GradBoost_A_k5_s2               F1=0.543 UAR=0.548 [117s]
+cv_plain_GradBoost_A_k10_s2              F1=0.581 UAR=0.586 [117s]
+cv_plain_GradBoost_A_k20_s2              F1=0.599 UAR=0.603 [117s]
+cv_plain_GradBoost_A_k0_s1               F1=0.562 UAR=0.569 [117s]
+cv_plain_GradBoost_A_k2_s1               F1=0.492 UAR=0.500 [117s]
+cv_plain_GradBoost_A_k5_s1               F1=0.540 UAR=0.541 [118s]
+cv_plain_GradBoost_A_k10_s1              F1=0.584 UAR=0.588 [118s]
+cv_plain_GradBoost_A_k20_s1              F1=0.608 UAR=0.614 [118s]
+cv_graph_SVM_A_k0_s0                     F1=0.557 UAR=0.560 [530s]
+cv_graph_SVM_A_k2_s0                     F1=0.490 UAR=0.486 [530s]
+cv_graph_SVM_A_k5_s0                     F1=0.535 UAR=0.533 [530s]
+cv_graph_SVM_A_k10_s0                    F1=0.575 UAR=0.571 [531s]
+cv_graph_SVM_A_k20_s0                    F1=0.588 UAR=0.583 [531s]
+cv_graph_SVM_A_k0_s2                     F1=0.561 UAR=0.564 [541s]
+cv_graph_SVM_A_k2_s2                     F1=0.495 UAR=0.494 [541s]
+cv_graph_SVM_A_k5_s2                     F1=0.548 UAR=0.547 [541s]
+cv_graph_SVM_A_k10_s2                    F1=0.573 UAR=0.570 [541s]
+cv_graph_SVM_A_k20_s2                    F1=0.591 UAR=0.586 [541s]
+cv_graph_SVM_A_k0_s1                     F1=0.562 UAR=0.566 [541s]
+cv_graph_SVM_A_k2_s1                     F1=0.497 UAR=0.495 [541s]
+cv_graph_SVM_A_k5_s1                     F1=0.546 UAR=0.542 [541s]
+cv_graph_SVM_A_k10_s1                    F1=0.575 UAR=0.571 [541s]
+cv_graph_SVM_A_k20_s1                    F1=0.597 UAR=0.594 [541s]
+cv_graph_GradBoost_A_k0_s1               F1=0.566 UAR=0.558 [578s]
+cv_graph_GradBoost_A_k2_s1               F1=0.492 UAR=0.485 [578s]
+cv_graph_GradBoost_A_k5_s1               F1=0.540 UAR=0.530 [578s]
+cv_graph_GradBoost_A_k10_s1              F1=0.564 UAR=0.554 [579s]
+cv_graph_GradBoost_A_k20_s1              F1=0.595 UAR=0.588 [579s]
+cv_graph_GradBoost_A_k0_s2               F1=0.556 UAR=0.548 [579s]
+cv_graph_GradBoost_A_k2_s2               F1=0.484 UAR=0.469 [579s]
+cv_graph_GradBoost_A_k5_s2               F1=0.541 UAR=0.529 [579s]
+cv_graph_GradBoost_A_k10_s2              F1=0.564 UAR=0.550 [579s]
+cv_graph_GradBoost_A_k20_s2              F1=0.586 UAR=0.576 [579s]
+cv_graph_GradBoost_A_k0_s0               F1=0.554 UAR=0.546 [579s]
+cv_graph_GradBoost_A_k2_s0               F1=0.488 UAR=0.475 [579s]
+cv_graph_GradBoost_A_k5_s0               F1=0.540 UAR=0.529 [579s]
+cv_graph_GradBoost_A_k10_s0              F1=0.561 UAR=0.547 [579s]
+cv_graph_GradBoost_A_k20_s0              F1=0.588 UAR=0.574 [579s]
+cv_both_SVM_A_k0_s0                      F1=0.595 UAR=0.599 [1061s]
+cv_both_SVM_A_k2_s0                      F1=0.534 UAR=0.532 [1061s]
+cv_both_SVM_A_k5_s0                      F1=0.590 UAR=0.592 [1061s]
+cv_both_SVM_A_k10_s0                     F1=0.618 UAR=0.616 [1061s]
+cv_both_SVM_A_k20_s0                     F1=0.648 UAR=0.646 [1061s]
+cv_both_SVM_A_k0_s1                      F1=0.602 UAR=0.607 [1068s]
+cv_both_SVM_A_k2_s1                      F1=0.532 UAR=0.530 [1068s]
+cv_both_SVM_A_k5_s1                      F1=0.584 UAR=0.579 [1068s]
+cv_both_SVM_A_k10_s1                     F1=0.619 UAR=0.614 [1068s]
+cv_both_SVM_A_k20_s1                     F1=0.643 UAR=0.642 [1069s]
+cv_both_SVM_A_k0_s2                      F1=0.601 UAR=0.605 [1071s]
+cv_both_SVM_A_k2_s2                      F1=0.531 UAR=0.530 [1071s]
+cv_both_SVM_A_k5_s2                      F1=0.585 UAR=0.586 [1071s]
+cv_both_SVM_A_k10_s2                     F1=0.613 UAR=0.611 [1071s]
+cv_both_SVM_A_k20_s2                     F1=0.639 UAR=0.635 [1071s]
+cv_plain_SVM_B_k0_s0                     F1=0.493 UAR=0.607 [1121s]
+cv_plain_SVM_B_k2_s0                     F1=0.490 UAR=0.590 [1122s]
+cv_plain_SVM_B_k4_s0                     F1=0.514 UAR=0.626 [1122s]
+cv_plain_SVM_B_k0_s1                     F1=0.493 UAR=0.607 [1129s]
+cv_plain_SVM_B_k2_s1                     F1=0.484 UAR=0.579 [1129s]
+cv_plain_SVM_B_k4_s1                     F1=0.506 UAR=0.610 [1129s]
+cv_plain_SVM_B_k0_s2                     F1=0.493 UAR=0.607 [1131s]
+cv_plain_SVM_B_k2_s2                     F1=0.491 UAR=0.596 [1131s]
+cv_plain_SVM_B_k4_s2                     F1=0.508 UAR=0.615 [1131s]
+cv_plain_GradBoost_B_k0_s0               F1=0.507 UAR=0.596 [1260s]
+cv_plain_GradBoost_B_k2_s0               F1=0.499 UAR=0.568 [1260s]
+cv_plain_GradBoost_B_k4_s0               F1=0.517 UAR=0.593 [1260s]
+cv_plain_GradBoost_B_k0_s1               F1=0.507 UAR=0.596 [1271s]
+cv_plain_GradBoost_B_k2_s1               F1=0.496 UAR=0.565 [1271s]
+cv_plain_GradBoost_B_k4_s1               F1=0.522 UAR=0.589 [1271s]
+cv_plain_GradBoost_B_k0_s2               F1=0.507 UAR=0.596 [1272s]
+cv_plain_GradBoost_B_k2_s2               F1=0.501 UAR=0.570 [1272s]
+cv_plain_GradBoost_B_k4_s2               F1=0.518 UAR=0.595 [1272s]
+cv_both_GradBoost_A_k0_s1                F1=0.615 UAR=0.611 [1407s]
+cv_both_GradBoost_A_k2_s1                F1=0.523 UAR=0.518 [1407s]
+cv_both_GradBoost_A_k5_s1                F1=0.587 UAR=0.578 [1408s]
+cv_both_GradBoost_A_k10_s1               F1=0.618 UAR=0.613 [1408s]
+cv_both_GradBoost_A_k20_s1               F1=0.656 UAR=0.653 [1408s]
+cv_both_GradBoost_A_k0_s0                F1=0.606 UAR=0.602 [1408s]
+cv_both_GradBoost_A_k2_s0                F1=0.543 UAR=0.531 [1408s]
+cv_both_GradBoost_A_k5_s0                F1=0.598 UAR=0.591 [1408s]
+cv_both_GradBoost_A_k10_s0               F1=0.631 UAR=0.622 [1408s]
+cv_both_GradBoost_A_k20_s0               F1=0.647 UAR=0.640 [1408s]
+cv_both_GradBoost_A_k0_s2                F1=0.603 UAR=0.600 [1408s]
+cv_both_GradBoost_A_k2_s2                F1=0.515 UAR=0.504 [1408s]
+cv_both_GradBoost_A_k5_s2                F1=0.581 UAR=0.575 [1408s]
+cv_both_GradBoost_A_k10_s2               F1=0.620 UAR=0.611 [1409s]
+cv_both_GradBoost_A_k20_s2               F1=0.639 UAR=0.633 [1409s]
+cv_graph_SVM_B_k0_s0                     F1=0.502 UAR=0.590 [1507s]
+cv_graph_SVM_B_k2_s0                     F1=0.472 UAR=0.517 [1507s]
+cv_graph_SVM_B_k4_s0                     F1=0.495 UAR=0.546 [1507s]
+cv_graph_SVM_B_k0_s1                     F1=0.502 UAR=0.590 [1527s]
+cv_graph_SVM_B_k2_s1                     F1=0.472 UAR=0.521 [1527s]
+cv_graph_SVM_B_k4_s1                     F1=0.484 UAR=0.526 [1528s]
+cv_graph_SVM_B_k0_s2                     F1=0.502 UAR=0.590 [1528s]
+cv_graph_SVM_B_k2_s2                     F1=0.475 UAR=0.529 [1528s]
+cv_graph_SVM_B_k4_s2                     F1=0.489 UAR=0.538 [1528s]
+cv_graph_GradBoost_B_k0_s0               F1=0.524 UAR=0.615 [1655s]
+cv_graph_GradBoost_B_k2_s0               F1=0.491 UAR=0.543 [1655s]
+cv_graph_GradBoost_B_k4_s0               F1=0.507 UAR=0.566 [1655s]
+cv_graph_GradBoost_B_k0_s2               F1=0.524 UAR=0.615 [1657s]
+cv_graph_GradBoost_B_k2_s2               F1=0.483 UAR=0.535 [1658s]
+cv_graph_GradBoost_B_k4_s2               F1=0.509 UAR=0.566 [1658s]
+cv_graph_GradBoost_B_k0_s1               F1=0.524 UAR=0.615 [1659s]
+cv_graph_GradBoost_B_k2_s1               F1=0.497 UAR=0.544 [1659s]
+cv_graph_GradBoost_B_k4_s1               F1=0.513 UAR=0.571 [1659s]
+cv_both_SVM_B_k0_s0                      F1=0.538 UAR=0.626 [1729s]
+cv_both_SVM_B_k2_s0                      F1=0.518 UAR=0.577 [1730s]
+cv_both_SVM_B_k4_s0                      F1=0.525 UAR=0.573 [1730s]
+cv_both_SVM_B_k0_s1                      F1=0.538 UAR=0.626 [1740s]
+cv_both_SVM_B_k2_s1                      F1=0.508 UAR=0.558 [1740s]
+cv_both_SVM_B_k4_s1                      F1=0.527 UAR=0.577 [1740s]
+cv_both_SVM_B_k0_s2                      F1=0.538 UAR=0.626 [1741s]
+cv_both_SVM_B_k2_s2                      F1=0.516 UAR=0.578 [1741s]
+cv_both_SVM_B_k4_s2                      F1=0.525 UAR=0.577 [1741s]
+cv_plain_SVM_B-cremad_k0_s0              F1=0.447 UAR=0.449 [1763s]
+cv_plain_SVM_B-cremad_k10_s0             F1=0.472 UAR=0.478 [1763s]
+cv_plain_SVM_B-cremad_k0_s1              F1=0.447 UAR=0.449 [1773s]
+cv_plain_SVM_B-cremad_k10_s1             F1=0.474 UAR=0.481 [1773s]
+cv_plain_SVM_B-cremad_k0_s2              F1=0.447 UAR=0.449 [1775s]
+cv_plain_SVM_B-cremad_k10_s2             F1=0.472 UAR=0.476 [1775s]
+cv_plain_GradBoost_B-cremad_k0_s0        F1=0.453 UAR=0.433 [1822s]
+cv_plain_GradBoost_B-cremad_k10_s0       F1=0.478 UAR=0.464 [1822s]
+cv_plain_GradBoost_B-cremad_k0_s1        F1=0.453 UAR=0.433 [1835s]
+cv_plain_GradBoost_B-cremad_k10_s1       F1=0.483 UAR=0.470 [1835s]
+cv_plain_GradBoost_B-cremad_k0_s2        F1=0.453 UAR=0.433 [1837s]
+cv_plain_GradBoost_B-cremad_k10_s2       F1=0.479 UAR=0.464 [1837s]
+cv_graph_SVM_B-cremad_k0_s0              F1=0.450 UAR=0.428 [1949s]
+cv_graph_SVM_B-cremad_k10_s0             F1=0.470 UAR=0.447 [1949s]
+cv_graph_SVM_B-cremad_k0_s1              F1=0.450 UAR=0.428 [1961s]
+cv_graph_SVM_B-cremad_k10_s1             F1=0.468 UAR=0.446 [1961s]
+cv_graph_SVM_B-cremad_k0_s2              F1=0.450 UAR=0.428 [1968s]
+cv_graph_SVM_B-cremad_k10_s2             F1=0.467 UAR=0.447 [1968s]
+cv_both_GradBoost_B_k0_s0                F1=0.557 UAR=0.654 [2141s]
+cv_both_GradBoost_B_k2_s0                F1=0.535 UAR=0.605 [2141s]
+cv_both_GradBoost_B_k4_s0                F1=0.547 UAR=0.614 [2141s]
+cv_both_GradBoost_B_k0_s1                F1=0.557 UAR=0.654 [2143s]
+cv_both_GradBoost_B_k2_s1                F1=0.536 UAR=0.612 [2143s]
+cv_both_GradBoost_B_k4_s1                F1=0.557 UAR=0.625 [2143s]
+cv_both_GradBoost_B_k0_s2                F1=0.557 UAR=0.654 [2146s]
+cv_both_GradBoost_B_k2_s2                F1=0.535 UAR=0.605 [2146s]
+cv_both_GradBoost_B_k4_s2                F1=0.553 UAR=0.627 [2146s]
+cv_graph_GradBoost_B-cremad_k0_s0        F1=0.456 UAR=0.432 [2161s]
+cv_graph_GradBoost_B-cremad_k10_s0       F1=0.467 UAR=0.443 [2161s]
+cv_graph_GradBoost_B-cremad_k0_s1        F1=0.456 UAR=0.432 [2177s]
+cv_graph_GradBoost_B-cremad_k10_s1       F1=0.468 UAR=0.443 [2177s]
+cv_graph_GradBoost_B-cremad_k0_s2        F1=0.456 UAR=0.432 [2180s]
+cv_graph_GradBoost_B-cremad_k10_s2       F1=0.469 UAR=0.444 [2180s]
+cv_both_SVM_B-cremad_k0_s0               F1=0.478 UAR=0.458 [2294s]
+cv_both_SVM_B-cremad_k10_s0              F1=0.505 UAR=0.487 [2294s]
+cv_both_SVM_B-cremad_k0_s1               F1=0.478 UAR=0.458 [2294s]
+cv_both_SVM_B-cremad_k10_s1              F1=0.503 UAR=0.487 [2294s]
+cv_both_SVM_B-cremad_k0_s2               F1=0.478 UAR=0.458 [2296s]
+cv_both_SVM_B-cremad_k10_s2              F1=0.503 UAR=0.487 [2296s]
+cv_both_GradBoost_B-cremad_k0_s0         F1=0.484 UAR=0.459 [2441s]
+cv_both_GradBoost_B-cremad_k10_s0        F1=0.496 UAR=0.477 [2441s]
+cv_both_GradBoost_B-cremad_k0_s1         F1=0.484 UAR=0.459 [2454s]
+cv_both_GradBoost_B-cremad_k10_s1        F1=0.503 UAR=0.486 [2454s]
+cv_both_GradBoost_B-cremad_k0_s2         F1=0.484 UAR=0.459 [2456s]
+cv_both_GradBoost_B-cremad_k10_s2        F1=0.499 UAR=0.481 [2456s]
+36 legacy jobs
+legacy_plain_SVM_B_s1                    F1=0.548
+legacy_plain_SVM_B_s0                    F1=0.548
+legacy_plain_SVM_A_s2                    F1=0.634
+legacy_plain_SVM_A_s1                    F1=0.638
+legacy_plain_SVM_A_s0                    F1=0.634
+legacy_plain_SVM_B_s2                    F1=0.548
+legacy_plain_GradBoost_A_s0              F1=0.632
+legacy_plain_GradBoost_A_s1              F1=0.628
+legacy_plain_GradBoost_A_s2              F1=0.630
+legacy_plain_GradBoost_B_s2              F1=0.566
+legacy_plain_GradBoost_B_s0              F1=0.566
+legacy_plain_GradBoost_B_s1              F1=0.566
+legacy_graph_SVM_A_s0                    F1=0.613
+legacy_graph_SVM_A_s1                    F1=0.616
+legacy_graph_SVM_A_s2                    F1=0.614
+legacy_graph_SVM_B_s0                    F1=0.550
+legacy_graph_SVM_B_s1                    F1=0.550
+legacy_graph_SVM_B_s2                    F1=0.550
+legacy_graph_GradBoost_A_s0              F1=0.612
+legacy_graph_GradBoost_B_s0              F1=0.561
+legacy_graph_GradBoost_A_s2              F1=0.614
+legacy_graph_GradBoost_A_s1              F1=0.620
+legacy_graph_GradBoost_B_s1              F1=0.561
+legacy_graph_GradBoost_B_s2              F1=0.561
+legacy_both_SVM_A_s0                     F1=0.671
+legacy_both_SVM_A_s1                     F1=0.667
+legacy_both_SVM_A_s2                     F1=0.669
+legacy_both_SVM_B_s0                     F1=0.597
+legacy_both_SVM_B_s1                     F1=0.597
+legacy_both_SVM_B_s2                     F1=0.597
+legacy_both_GradBoost_A_s0               F1=0.679
+legacy_both_GradBoost_A_s1               F1=0.676
+legacy_both_GradBoost_B_s0               F1=0.614
+legacy_both_GradBoost_A_s2               F1=0.674
+legacy_both_GradBoost_B_s1               F1=0.614
+legacy_both_GradBoost_B_s2               F1=0.614
+12 cross-corpus jobs
+cross_RAVDESS-CREMA-D_both_SVM_A_k0_s1             F1=0.281
+cross_RAVDESS-CREMA-D_both_SVM_A_k2_s1             F1=0.310
+cross_RAVDESS-CREMA-D_both_SVM_A_k5_s1             F1=0.313
+cross_RAVDESS-CREMA-D_both_SVM_A_k10_s1            F1=0.347
+cross_RAVDESS-CREMA-D_both_SVM_A_k20_s1            F1=0.344
+cross_RAVDESS-CREMA-D_both_SVM_A_k0_s2             F1=0.281
+cross_RAVDESS-CREMA-D_both_SVM_A_k2_s2             F1=0.303
+cross_RAVDESS-CREMA-D_both_SVM_A_k5_s2             F1=0.344
+cross_RAVDESS-CREMA-D_both_SVM_A_k10_s2            F1=0.347
+cross_RAVDESS-CREMA-D_both_SVM_A_k20_s2            F1=0.347
+cross_RAVDESS-CREMA-D_both_SVM_A_k0_s0             F1=0.283
+cross_RAVDESS-CREMA-D_both_SVM_A_k2_s0             F1=0.282
+cross_RAVDESS-CREMA-D_both_SVM_A_k5_s0             F1=0.355
+cross_RAVDESS-CREMA-D_both_SVM_A_k10_s0            F1=0.341
+cross_RAVDESS-CREMA-D_both_SVM_A_k20_s0            F1=0.352
+cross_CREMA-D-RAVDESS_both_SVM_A_k0_s2             F1=0.224
+cross_CREMA-D-RAVDESS_both_SVM_A_k2_s2             F1=0.288
+cross_CREMA-D-RAVDESS_both_SVM_A_k5_s2             F1=0.325
+cross_CREMA-D-RAVDESS_both_SVM_A_k10_s2            F1=0.348
+cross_CREMA-D-RAVDESS_both_SVM_A_k20_s2            F1=0.347
+cross_CREMA-D-RAVDESS_both_SVM_A_k0_s1             F1=0.220
+cross_CREMA-D-RAVDESS_both_SVM_A_k2_s1             F1=0.282
+cross_CREMA-D-RAVDESS_both_SVM_A_k5_s1             F1=0.309
+cross_CREMA-D-RAVDESS_both_SVM_A_k10_s1            F1=0.358
+cross_CREMA-D-RAVDESS_both_SVM_A_k20_s1            F1=0.398
+cross_CREMA-D-RAVDESS_both_SVM_A_k0_s0             F1=0.212
+cross_CREMA-D-RAVDESS_both_SVM_A_k2_s0             F1=0.306
+cross_CREMA-D-RAVDESS_both_SVM_A_k5_s0             F1=0.341
+cross_CREMA-D-RAVDESS_both_SVM_A_k10_s0            F1=0.379
+cross_CREMA-D-RAVDESS_both_SVM_A_k20_s0            F1=0.391
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k0_s1       F1=0.299
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k2_s1       F1=0.334
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k5_s1       F1=0.346
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k10_s1      F1=0.361
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k20_s1      F1=0.358
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k0_s0       F1=0.303
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k2_s0       F1=0.322
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k5_s0       F1=0.350
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k10_s0      F1=0.359
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k20_s0      F1=0.346
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k0_s2       F1=0.298
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k2_s2       F1=0.330
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k5_s2       F1=0.368
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k10_s2      F1=0.373
+cross_RAVDESS-CREMA-D_both_GradBoost_A_k20_s2      F1=0.370
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k0_s0       F1=0.187
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k2_s0       F1=0.280
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k5_s0       F1=0.343
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k10_s0      F1=0.362
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k20_s0      F1=0.369
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k0_s1       F1=0.178
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k2_s1       F1=0.276
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k5_s1       F1=0.296
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k10_s1      F1=0.344
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k20_s1      F1=0.363
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k0_s2       F1=0.184
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k2_s2       F1=0.285
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k5_s2       F1=0.348
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k10_s2      F1=0.366
+cross_CREMA-D-RAVDESS_both_GradBoost_A_k20_s2      F1=0.349
+CPU_PARTS_DONE

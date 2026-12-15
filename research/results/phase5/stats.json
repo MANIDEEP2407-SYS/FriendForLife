@@ -1,0 +1,544 @@
+{
+ "config": {
+  "_comment": "Phase 5 ablations and statistics. Comparisons and ablation grids fixed before any Phase 5 result. Ablations are reported in full; none of them is used to re-select the configurations reported in Phases 2-4.",
+  "calibration_seeds": [
+   0,
+   1,
+   2
+  ],
+  "stats_seed": 2026,
+  "n_boot": 2000,
+  "n_perm": 5000,
+  "comparisons": [
+   {
+    "name": "WavLM-L k20 vs TGAT+SVM k20",
+    "a": "phase3:wavlm-large_A_k20_s{s}",
+    "b": "phase2:tgat_svm_A_k20_s{s}"
+   },
+   {
+    "name": "WavLM-L k0 vs TGAT+SVM k0",
+    "a": "phase3:wavlm-large_A_k0_s{s}",
+    "b": "phase2:tgat_svm_A_k0_s{s}"
+   },
+   {
+    "name": "WavLM-B+ k20 vs TGAT+SVM k20",
+    "a": "phase3:wavlm-base_plus_A_k20_s{s}",
+    "b": "phase2:tgat_svm_A_k20_s{s}"
+   },
+   {
+    "name": "WavLM-L vs WavLM-B+ (k20)",
+    "a": "phase3:wavlm-large_A_k20_s{s}",
+    "b": "phase3:wavlm-base_plus_A_k20_s{s}"
+   },
+   {
+    "name": "WavLM-L vs WavLM-B+ (k0)",
+    "a": "phase3:wavlm-large_A_k0_s{s}",
+    "b": "phase3:wavlm-base_plus_A_k0_s{s}"
+   },
+   {
+    "name": "TGAT+SVM vs SVM both (k20)",
+    "a": "phase2:tgat_svm_A_k20_s{s}",
+    "b": "phase2:cv_both_SVM_A_k20_s{s}"
+   },
+   {
+    "name": "Leaky personalise vs leak-free k20 (SVM both)",
+    "a": "phase2:legacy_both_SVM_A_s{s}",
+    "b": "phase2:cv_both_SVM_A_k20_s{s}"
+   },
+   {
+    "name": "Calibration k20 vs k0 (SVM both)",
+    "a": "phase2:cv_both_SVM_A_k20_s{s}",
+    "b": "phase2:cv_both_SVM_A_k0_s{s}"
+   },
+   {
+    "name": "Calibration k20 vs k0 (TGAT+SVM)",
+    "a": "phase2:tgat_svm_A_k20_s{s}",
+    "b": "phase2:tgat_svm_A_k0_s{s}"
+   },
+   {
+    "name": "Calibration k20 vs k0 (WavLM-L)",
+    "a": "phase3:wavlm-large_A_k20_s{s}",
+    "b": "phase3:wavlm-large_A_k0_s{s}"
+   },
+   {
+    "name": "Calibration k2 vs k0 (WavLM-L)",
+    "a": "phase3:wavlm-large_A_k2_s{s}",
+    "b": "phase3:wavlm-large_A_k0_s{s}"
+   },
+   {
+    "name": "Early fusion vs WavLM-L (k20)",
+    "a": "phase4:early-large_A_k20_s{s}",
+    "b": "phase3:wavlm-large_A_k20_s{s}"
+   },
+   {
+    "name": "Early fusion vs WavLM-B+ (k20)",
+    "a": "phase4:early-base_plus_A_k20_s{s}",
+    "b": "phase3:wavlm-base_plus_A_k20_s{s}"
+   },
+   {
+    "name": "Late WavLM+SVM vs WavLM-L (k20)",
+    "a": "phase4:late_wavlm_svm-large_A_k20_s{s}",
+    "b": "phase3:wavlm-large_A_k20_s{s}"
+   },
+   {
+    "name": "Cross CREMA-D\u00e2\u2020\u2019RAVDESS: WavLM-L vs SVM both (k20)",
+    "a": "phase3:cross_CREMA-D-RAVDESS_wavlm-large_A_k20_s{s}",
+    "b": "phase2:cross_CREMA-D-RAVDESS_both_SVM_A_k20_s{s}"
+   },
+   {
+    "name": "Cross RAVDESS\u00e2\u2020\u2019CREMA-D: WavLM-L vs SVM both (k20)",
+    "a": "phase3:cross_RAVDESS-CREMA-D_wavlm-large_A_k20_s{s}",
+    "b": "phase2:cross_RAVDESS-CREMA-D_both_SVM_A_k20_s{s}"
+   }
+  ],
+  "ablations": {
+   "_systems": "SVM on 'both' (train_mood) and frozen WavLM Base+ head (Phase 3 config); Protocol A; same plans and clips as Phase 2/3",
+   "variance_shrinkage_n0": {
+    "values": [
+     0,
+     20
+    ],
+    "baseline": 5,
+    "k": [
+     2,
+     5,
+     10,
+     20
+    ]
+   },
+   "mean_shrinkage_m0": {
+    "values": [
+     5,
+     20
+    ],
+    "baseline": 0,
+    "k": [
+     2,
+     5,
+     10,
+     20
+    ],
+    "rule": "mu = (k*mean_cal + m0*prior_mean) / (k + m0); prior_mean = mean of training speakers' clip means (training split only)"
+   },
+   "wavlm_layer_mode": {
+    "values": [
+     "uniform",
+     "last"
+    ],
+    "baseline": "learned",
+    "k": [
+     0,
+     20
+    ]
+   },
+   "wavlm_pooling": {
+    "values": [
+     "mean"
+    ],
+    "baseline": "mean+std",
+    "k": [
+     0,
+     20
+    ]
+   },
+   "fold_partition": {
+    "values": [
+     1,
+     2
+    ],
+    "baseline": "GroupKFold(6), no shuffle",
+    "rule": "GroupKFold(6, shuffle=True, random_state=v)",
+    "k": [
+     0,
+     20
+    ]
+   }
+  }
+ },
+ "results": [
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8487661113430129,
+   "f1_b": 0.6719254496012032,
+   "ci_a": [
+    0.8386166298189676,
+    0.8593216211736041
+   ],
+   "ci_b": [
+    0.6588889855945884,
+    0.6849966766973485
+   ],
+   "delta": 0.1768406617418098,
+   "ci_delta": [
+    0.16352951566376442,
+    0.19021601636809538
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "WavLM-L k20 vs TGAT+SVM k20",
+   "a": "phase3:wavlm-large_A_k20_s{s}",
+   "b": "phase2:tgat_svm_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8004791029385946,
+   "f1_b": 0.6171722962376457,
+   "ci_a": [
+    0.7833189108490485,
+    0.8170214010088689
+   ],
+   "ci_b": [
+    0.5999130542187694,
+    0.6344485838671124
+   ],
+   "delta": 0.1833068067009489,
+   "ci_delta": [
+    0.16738719112396933,
+    0.1999877329044357
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "WavLM-L k0 vs TGAT+SVM k0",
+   "a": "phase3:wavlm-large_A_k0_s{s}",
+   "b": "phase2:tgat_svm_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8302227040955387,
+   "f1_b": 0.6719254496012032,
+   "ci_a": [
+    0.8186877820684426,
+    0.8420196452352646
+   ],
+   "ci_b": [
+    0.6584957075935431,
+    0.6847930113094194
+   ],
+   "delta": 0.15829725449433552,
+   "ci_delta": [
+    0.14730773678414116,
+    0.17073813167172266
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "WavLM-B+ k20 vs TGAT+SVM k20",
+   "a": "phase3:wavlm-base_plus_A_k20_s{s}",
+   "b": "phase2:tgat_svm_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8487661113430129,
+   "f1_b": 0.8302227040955387,
+   "ci_a": [
+    0.8379806782354011,
+    0.8592760324238525
+   ],
+   "ci_b": [
+    0.8183894973055023,
+    0.8423501722364595
+   ],
+   "delta": 0.018543407247474275,
+   "ci_delta": [
+    0.011809440281239703,
+    0.02554999369468441
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "WavLM-L vs WavLM-B+ (k20)",
+   "a": "phase3:wavlm-large_A_k20_s{s}",
+   "b": "phase3:wavlm-base_plus_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8004791029385946,
+   "f1_b": 0.7723024328196876,
+   "ci_a": [
+    0.7843030845361468,
+    0.8169605124798874
+   ],
+   "ci_b": [
+    0.7553565116292229,
+    0.7898719804357808
+   ],
+   "delta": 0.02817667011890701,
+   "ci_delta": [
+    0.019840075605217576,
+    0.03718122626029845
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "WavLM-L vs WavLM-B+ (k0)",
+   "a": "phase3:wavlm-large_A_k0_s{s}",
+   "b": "phase3:wavlm-base_plus_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.6719254496012032,
+   "f1_b": 0.643531274615188,
+   "ci_a": [
+    0.6585390096036601,
+    0.6851427346357754
+   ],
+   "ci_b": [
+    0.6290628421837761,
+    0.6580438948358296
+   ],
+   "delta": 0.028394174986015153,
+   "ci_delta": [
+    0.02166064670529098,
+    0.035379663904799
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "TGAT+SVM vs SVM both (k20)",
+   "a": "phase2:tgat_svm_A_k20_s{s}",
+   "b": "phase2:cv_both_SVM_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.6688930348719199,
+   "f1_b": 0.643531274615188,
+   "ci_a": [
+    0.6535723701429363,
+    0.684024805785409
+   ],
+   "ci_b": [
+    0.629376756180157,
+    0.6573071203860364
+   ],
+   "delta": 0.02536176025673187,
+   "ci_delta": [
+    0.0179570620098071,
+    0.03256628529589827
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Leaky personalise vs leak-free k20 (SVM both)",
+   "a": "phase2:legacy_both_SVM_A_s{s}",
+   "b": "phase2:cv_both_SVM_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.643531274615188,
+   "f1_b": 0.5995013778132711,
+   "ci_a": [
+    0.6310141125948006,
+    0.6562689669062446
+   ],
+   "ci_b": [
+    0.5838922095961118,
+    0.6151844362302229
+   ],
+   "delta": 0.044029896801916935,
+   "ci_delta": [
+    0.031696986821872,
+    0.056436920784196105
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Calibration k20 vs k0 (SVM both)",
+   "a": "phase2:cv_both_SVM_A_k20_s{s}",
+   "b": "phase2:cv_both_SVM_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.6719254496012032,
+   "f1_b": 0.6171722962376457,
+   "ci_a": [
+    0.6581742131047535,
+    0.6849550599772294
+   ],
+   "ci_b": [
+    0.5997544659089428,
+    0.6344779384146066
+   ],
+   "delta": 0.05475315336355746,
+   "ci_delta": [
+    0.04208091713730035,
+    0.06817270766354898
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Calibration k20 vs k0 (TGAT+SVM)",
+   "a": "phase2:tgat_svm_A_k20_s{s}",
+   "b": "phase2:tgat_svm_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8487661113430129,
+   "f1_b": 0.8004791029385946,
+   "ci_a": [
+    0.8380555378579512,
+    0.8591880262053979
+   ],
+   "ci_b": [
+    0.7840840059248325,
+    0.8181229347780937
+   ],
+   "delta": 0.04828700840441835,
+   "ci_delta": [
+    0.036087349862929954,
+    0.060802870752413356
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Calibration k20 vs k0 (WavLM-L)",
+   "a": "phase3:wavlm-large_A_k20_s{s}",
+   "b": "phase3:wavlm-large_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.7287561286542221,
+   "f1_b": 0.8004791029385946,
+   "ci_a": [
+    0.7156600169557962,
+    0.7418048296748115
+   ],
+   "ci_b": [
+    0.7842657717631126,
+    0.8173469262275095
+   ],
+   "delta": -0.07172297428437246,
+   "ci_delta": [
+    -0.08761126762136272,
+    -0.055821182174833395
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Calibration k2 vs k0 (WavLM-L)",
+   "a": "phase3:wavlm-large_A_k2_s{s}",
+   "b": "phase3:wavlm-large_A_k0_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8467698566326067,
+   "f1_b": 0.8487661113430129,
+   "ci_a": [
+    0.8353223938633606,
+    0.8578664865687674
+   ],
+   "ci_b": [
+    0.8374194837390786,
+    0.8593445609937281
+   ],
+   "delta": -0.001996254710406209,
+   "ci_delta": [
+    -0.005625160165362744,
+    0.0018283603876259982
+   ],
+   "p_perm": 0.3151369726054789,
+   "name": "Early fusion vs WavLM-L (k20)",
+   "a": "phase4:early-large_A_k20_s{s}",
+   "b": "phase3:wavlm-large_A_k20_s{s}",
+   "p_holm": 0.33313337332533494
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8270280302145626,
+   "f1_b": 0.8302227040955387,
+   "ci_a": [
+    0.8152701641280394,
+    0.8387128755973793
+   ],
+   "ci_b": [
+    0.8183145385905798,
+    0.8419317509081536
+   ],
+   "delta": -0.003194673880976051,
+   "ci_delta": [
+    -0.007788618211578224,
+    0.0012468424028471493
+   ],
+   "p_perm": 0.16656668666266747,
+   "name": "Early fusion vs WavLM-B+ (k20)",
+   "a": "phase4:early-base_plus_A_k20_s{s}",
+   "b": "phase3:wavlm-base_plus_A_k20_s{s}",
+   "p_holm": 0.33313337332533494
+  },
+  {
+   "n_eval": 6582,
+   "n_speakers": 115,
+   "f1_a": 0.8341414903379872,
+   "f1_b": 0.8487661113430129,
+   "ci_a": [
+    0.8216581053713412,
+    0.8459264609592915
+   ],
+   "ci_b": [
+    0.8372549362345098,
+    0.8593324964312153
+   ],
+   "delta": -0.014624621005025706,
+   "ci_delta": [
+    -0.0209117674845598,
+    -0.007979899164150287
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Late WavLM+SVM vs WavLM-L (k20)",
+   "a": "phase4:late_wavlm_svm-large_A_k20_s{s}",
+   "b": "phase3:wavlm-large_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 960,
+   "n_speakers": 24,
+   "f1_a": 0.6425062299272023,
+   "f1_b": 0.3787621589948756,
+   "ci_a": [
+    0.616356234072284,
+    0.6692641745329738
+   ],
+   "ci_b": [
+    0.3469770584136694,
+    0.4097794034546722
+   ],
+   "delta": 0.2637440709323267,
+   "ci_delta": [
+    0.22387331120192114,
+    0.303671640841181
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Cross CREMA-D\u00e2\u2020\u2019RAVDESS: WavLM-L vs SVM both (k20)",
+   "a": "phase3:cross_CREMA-D-RAVDESS_wavlm-large_A_k20_s{s}",
+   "b": "phase2:cross_CREMA-D-RAVDESS_both_SVM_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  },
+  {
+   "n_eval": 5622,
+   "n_speakers": 91,
+   "f1_a": 0.5472791825268347,
+   "f1_b": 0.3477176056966756,
+   "ci_a": [
+    0.5302777365039882,
+    0.5634656448538626
+   ],
+   "ci_b": [
+    0.33672560286290365,
+    0.3589196883183414
+   ],
+   "delta": 0.19956157683015913,
+   "ci_delta": [
+    0.1834206992878353,
+    0.21453965364394914
+   ],
+   "p_perm": 0.0001999600079984003,
+   "name": "Cross RAVDESS\u00e2\u2020\u2019CREMA-D: WavLM-L vs SVM both (k20)",
+   "a": "phase3:cross_RAVDESS-CREMA-D_wavlm-large_A_k20_s{s}",
+   "b": "phase2:cross_RAVDESS-CREMA-D_both_SVM_A_k20_s{s}",
+   "p_holm": 0.003199360127974405
+  }
+ ]
+}

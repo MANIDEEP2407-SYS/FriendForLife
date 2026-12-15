@@ -1,0 +1,564 @@
+lolo_en__wavlm-large_linear__k0_s2                         F1=0.501 UAR=0.566
+lolo_en__wavlm-large_mlp__k0_s2                            F1=0.519 UAR=0.590
+lolo_en__wavlm-large_mlp+graph__k0_s2                      F1=0.525 UAR=0.595
+   [125s]
+lolo_en__wavlm-large_linear__k2_s0                         F1=0.543 UAR=0.595
+lolo_en__wavlm-large_mlp__k2_s0                            F1=0.612 UAR=0.652
+lolo_en__wavlm-large_mlp+graph__k2_s0                      F1=0.561 UAR=0.612
+   [227s]
+lolo_en__wavlm-large_linear__k5_s0                         F1=0.550 UAR=0.606
+lolo_en__wavlm-large_mlp__k5_s0                            F1=0.600 UAR=0.646
+lolo_en__wavlm-large_mlp+graph__k5_s0                      F1=0.595 UAR=0.640
+   [329s]
+lolo_en__wavlm-large_linear__k10_s0                        F1=0.598 UAR=0.650
+lolo_en__wavlm-large_mlp__k10_s0                           F1=0.621 UAR=0.660
+lolo_en__wavlm-large_mlp+graph__k10_s0                     F1=0.609 UAR=0.647
+   [431s]
+lolo_en__wavlm-large_linear__k20_s0                        F1=0.631 UAR=0.674
+lolo_en__wavlm-large_mlp__k20_s0                           F1=0.639 UAR=0.668
+lolo_en__wavlm-large_mlp+graph__k20_s0                     F1=0.655 UAR=0.683
+   [546s]
+lolo_en__wavlm-large_linear__k2_s1                         F1=0.536 UAR=0.596
+lolo_en__wavlm-large_mlp__k2_s1                            F1=0.592 UAR=0.643
+lolo_en__wavlm-large_mlp+graph__k2_s1                      F1=0.595 UAR=0.645
+   [667s]
+lolo_en__wavlm-large_linear__k5_s1                         F1=0.564 UAR=0.618
+lolo_en__wavlm-large_mlp__k5_s1                            F1=0.602 UAR=0.648
+lolo_en__wavlm-large_mlp+graph__k5_s1                      F1=0.592 UAR=0.640
+   [777s]
+lolo_en__wavlm-large_linear__k10_s1                        F1=0.613 UAR=0.659
+lolo_en__wavlm-large_mlp__k10_s1                           F1=0.638 UAR=0.675
+lolo_en__wavlm-large_mlp+graph__k10_s1                     F1=0.652 UAR=0.683
+   [890s]
+lolo_en__wavlm-large_linear__k20_s1                        F1=0.648 UAR=0.688
+lolo_en__wavlm-large_mlp__k20_s1                           F1=0.667 UAR=0.693
+lolo_en__wavlm-large_mlp+graph__k20_s1                     F1=0.664 UAR=0.689
+   [1003s]
+lolo_en__wavlm-large_linear__k2_s2                         F1=0.564 UAR=0.618
+lolo_en__wavlm-large_mlp__k2_s2                            F1=0.599 UAR=0.653
+lolo_en__wavlm-large_mlp+graph__k2_s2                      F1=0.587 UAR=0.648
+   [93s]
+lolo_en__wavlm-large_linear__k5_s2                         F1=0.582 UAR=0.631
+lolo_en__wavlm-large_mlp__k5_s2                            F1=0.640 UAR=0.684
+lolo_en__wavlm-large_mlp+graph__k5_s2                      F1=0.612 UAR=0.662
+   [172s]
+lolo_en__wavlm-large_linear__k10_s2                        F1=0.616 UAR=0.658
+lolo_en__wavlm-large_mlp__k10_s2                           F1=0.636 UAR=0.668
+lolo_en__wavlm-large_mlp+graph__k10_s2                     F1=0.629 UAR=0.663
+   [258s]
+lolo_en__wavlm-large_linear__k20_s2                        F1=0.643 UAR=0.685
+lolo_en__wavlm-large_mlp__k20_s2                           F1=0.676 UAR=0.700
+lolo_en__wavlm-large_mlp+graph__k20_s2                     F1=0.654 UAR=0.679
+   [350s]
+lolo_en__wavlm-large_mlp__k2_s0_m0-0                       F1=0.579 UAR=0.607
+   [388s]
+lolo_en__wavlm-large_mlp__k5_s0_m0-0                       F1=0.632 UAR=0.659
+   [425s]
+lolo_en__wavlm-large_mlp__k10_s0_m0-0                      F1=0.660 UAR=0.681
+   [467s]
+lolo_en__wavlm-large_mlp__k20_s0_m0-0                      F1=0.681 UAR=0.706
+   [511s]
+lolo_en__wavlm-large_mlp__k2_s1_m0-0                       F1=0.589 UAR=0.625
+   [544s]
+lolo_en__wavlm-large_mlp__k5_s1_m0-0                       F1=0.632 UAR=0.655
+   [579s]
+lolo_en__wavlm-large_mlp__k10_s1_m0-0                      F1=0.669 UAR=0.691
+   [617s]
+lolo_en__wavlm-large_mlp__k20_s1_m0-0                      F1=0.694 UAR=0.720
+   [658s]
+lolo_en__wavlm-large_mlp__k2_s2_m0-0                       F1=0.539 UAR=0.565
+   [693s]
+lolo_en__wavlm-large_mlp__k5_s2_m0-0                       F1=0.629 UAR=0.664
+   [728s]
+lolo_en__wavlm-large_mlp__k10_s2_m0-0                      F1=0.658 UAR=0.681
+   [765s]
+lolo_en__wavlm-large_mlp__k20_s2_m0-0                      F1=0.678 UAR=0.699
+   [808s]
+cafe__wavlm-large_linear__k0_s2                            F1=0.770 UAR=0.767
+cafe__wavlm-large_mlp__k0_s2                               F1=0.798 UAR=0.786
+cafe__wavlm-large_mlp+graph__k0_s2                         F1=0.783 UAR=0.773
+   [1017s]
+cafe__wavlm-large_linear__k2_s0                            F1=0.828 UAR=0.832
+cafe__wavlm-large_mlp__k2_s0                               F1=0.842 UAR=0.845
+cafe__wavlm-large_mlp+graph__k2_s0                         F1=0.864 UAR=0.870
+   [1127s]
+cafe__wavlm-large_linear__k5_s0                            F1=0.820 UAR=0.842
+cafe__wavlm-large_mlp__k5_s0                               F1=0.848 UAR=0.868
+cafe__wavlm-large_mlp+graph__k5_s0                         F1=0.840 UAR=0.875
+   [1246s]
+cafe__wavlm-large_linear__k10_s0                           F1=0.813 UAR=0.860
+cafe__wavlm-large_mlp__k10_s0                              F1=0.842 UAR=0.871
+cafe__wavlm-large_mlp+graph__k10_s0                        F1=0.843 UAR=0.882
+   [1383s]
+cafe__wavlm-large_linear__k20_s0                           F1=0.817 UAR=0.864
+cafe__wavlm-large_mlp__k20_s0                              F1=0.832 UAR=0.867
+cafe__wavlm-large_mlp+graph__k20_s0                        F1=0.840 UAR=0.883
+   [1514s]
+cafe__wavlm-large_linear__k2_s1                            F1=0.790 UAR=0.813
+cafe__wavlm-large_mlp__k2_s1                               F1=0.805 UAR=0.819
+cafe__wavlm-large_mlp+graph__k2_s1                         F1=0.812 UAR=0.823
+   [1644s]
+cafe__wavlm-large_linear__k5_s1                            F1=0.787 UAR=0.826
+cafe__wavlm-large_mlp__k5_s1                               F1=0.835 UAR=0.865
+cafe__wavlm-large_mlp+graph__k5_s1                         F1=0.832 UAR=0.856
+   [1792s]
+cafe__wavlm-large_linear__k10_s1                           F1=0.799 UAR=0.842
+cafe__wavlm-large_mlp__k10_s1                              F1=0.824 UAR=0.859
+cafe__wavlm-large_mlp+graph__k10_s1                        F1=0.822 UAR=0.862
+   [1915s]
+cafe__wavlm-large_linear__k20_s1                           F1=0.808 UAR=0.865
+cafe__wavlm-large_mlp__k20_s1                              F1=0.829 UAR=0.871
+cafe__wavlm-large_mlp+graph__k20_s1                        F1=0.834 UAR=0.878
+   [2036s]
+cafe__wavlm-large_linear__k2_s2                            F1=0.815 UAR=0.824
+cafe__wavlm-large_mlp__k2_s2                               F1=0.820 UAR=0.822
+cafe__wavlm-large_mlp+graph__k2_s2                         F1=0.821 UAR=0.828
+   [2148s]
+cafe__wavlm-large_linear__k5_s2                            F1=0.793 UAR=0.826
+cafe__wavlm-large_mlp__k5_s2                               F1=0.825 UAR=0.842
+cafe__wavlm-large_mlp+graph__k5_s2                         F1=0.806 UAR=0.826
+   [2265s]
+cafe__wavlm-large_linear__k10_s2                           F1=0.788 UAR=0.849
+cafe__wavlm-large_mlp__k10_s2                              F1=0.833 UAR=0.870
+cafe__wavlm-large_mlp+graph__k10_s2                        F1=0.840 UAR=0.879
+   [2379s]
+cafe__wavlm-large_linear__k20_s2                           F1=0.774 UAR=0.840
+cafe__wavlm-large_mlp__k20_s2                              F1=0.808 UAR=0.859
+cafe__wavlm-large_mlp+graph__k20_s2                        F1=0.818 UAR=0.868
+   [2496s]
+cafe__wavlm-large_mlp__k2_s0_m0-0                          F1=0.735 UAR=0.757
+   [2549s]
+cafe__wavlm-large_mlp__k5_s0_m0-0                          F1=0.820 UAR=0.858
+   [2605s]
+cafe__wavlm-large_mlp__k10_s0_m0-0                         F1=0.820 UAR=0.864
+   [2661s]
+cafe__wavlm-large_mlp__k20_s0_m0-0                         F1=0.823 UAR=0.872
+   [2720s]
+cafe__wavlm-large_mlp__k2_s1_m0-0                          F1=0.711 UAR=0.761
+   [2771s]
+cafe__wavlm-large_mlp__k5_s1_m0-0                          F1=0.776 UAR=0.818
+   [2821s]
+cafe__wavlm-large_mlp__k10_s1_m0-0                         F1=0.807 UAR=0.856
+   [2871s]
+cafe__wavlm-large_mlp__k20_s1_m0-0                         F1=0.797 UAR=0.854
+   [2925s]
+cafe__wavlm-large_mlp__k2_s2_m0-0                          F1=0.693 UAR=0.730
+   [2976s]
+cafe__wavlm-large_mlp__k5_s2_m0-0                          F1=0.754 UAR=0.797
+   [3029s]
+cafe__wavlm-large_mlp__k10_s2_m0-0                         F1=0.786 UAR=0.848
+   [3082s]
+cafe__wavlm-large_mlp__k20_s2_m0-0                         F1=0.794 UAR=0.855
+   [3138s]
+subesco__wavlm-large_linear__k0_s2                         F1=0.675 UAR=0.692
+subesco__wavlm-large_mlp__k0_s2                            F1=0.692 UAR=0.704
+subesco__wavlm-large_mlp+graph__k0_s2                      F1=0.692 UAR=0.699
+   [3230s]
+subesco__wavlm-large_linear__k2_s0                         F1=0.702 UAR=0.719
+subesco__wavlm-large_mlp__k2_s0                            F1=0.698 UAR=0.709
+subesco__wavlm-large_mlp+graph__k2_s0                      F1=0.683 UAR=0.686
+   [3321s]
+subesco__wavlm-large_linear__k5_s0                         F1=0.712 UAR=0.724
+subesco__wavlm-large_mlp__k5_s0                            F1=0.731 UAR=0.719
+subesco__wavlm-large_mlp+graph__k5_s0                      F1=0.717 UAR=0.714
+   [3415s]
+subesco__wavlm-large_linear__k10_s0                        F1=0.723 UAR=0.730
+subesco__wavlm-large_mlp__k10_s0                           F1=0.734 UAR=0.729
+subesco__wavlm-large_mlp+graph__k10_s0                     F1=0.724 UAR=0.715
+   [3511s]
+subesco__wavlm-large_linear__k20_s0                        F1=0.745 UAR=0.757
+subesco__wavlm-large_mlp__k20_s0                           F1=0.744 UAR=0.734
+subesco__wavlm-large_mlp+graph__k20_s0                     F1=0.743 UAR=0.735
+   [3608s]
+subesco__wavlm-large_linear__k2_s1                         F1=0.698 UAR=0.714
+subesco__wavlm-large_mlp__k2_s1                            F1=0.717 UAR=0.703
+subesco__wavlm-large_mlp+graph__k2_s1                      F1=0.718 UAR=0.708
+   [3699s]
+subesco__wavlm-large_linear__k5_s1                         F1=0.704 UAR=0.718
+subesco__wavlm-large_mlp__k5_s1                            F1=0.737 UAR=0.733
+subesco__wavlm-large_mlp+graph__k5_s1                      F1=0.727 UAR=0.721
+   [3793s]
+subesco__wavlm-large_linear__k10_s1                        F1=0.726 UAR=0.733
+subesco__wavlm-large_mlp__k10_s1                           F1=0.742 UAR=0.729
+subesco__wavlm-large_mlp+graph__k10_s1                     F1=0.741 UAR=0.727
+   [3890s]
+subesco__wavlm-large_linear__k20_s1                        F1=0.730 UAR=0.732
+subesco__wavlm-large_mlp__k20_s1                           F1=0.754 UAR=0.744
+subesco__wavlm-large_mlp+graph__k20_s1                     F1=0.742 UAR=0.730
+   [3986s]
+subesco__wavlm-large_linear__k2_s2                         F1=0.704 UAR=0.717
+subesco__wavlm-large_mlp__k2_s2                            F1=0.713 UAR=0.714
+subesco__wavlm-large_mlp+graph__k2_s2                      F1=0.707 UAR=0.704
+   [4071s]
+subesco__wavlm-large_linear__k5_s2                         F1=0.707 UAR=0.719
+subesco__wavlm-large_mlp__k5_s2                            F1=0.714 UAR=0.708
+subesco__wavlm-large_mlp+graph__k5_s2                      F1=0.718 UAR=0.707
+   [4161s]
+subesco__wavlm-large_linear__k10_s2                        F1=0.733 UAR=0.742
+subesco__wavlm-large_mlp__k10_s2                           F1=0.738 UAR=0.732
+subesco__wavlm-large_mlp+graph__k10_s2                     F1=0.742 UAR=0.733
+   [4249s]
+subesco__wavlm-large_linear__k20_s2                        F1=0.743 UAR=0.746
+subesco__wavlm-large_mlp__k20_s2                           F1=0.739 UAR=0.730
+subesco__wavlm-large_mlp+graph__k20_s2                     F1=0.739 UAR=0.729
+   [4344s]
+subesco__wavlm-large_mlp__k2_s0_m0-0                       F1=0.630 UAR=0.637
+   [4381s]
+subesco__wavlm-large_mlp__k5_s0_m0-0                       F1=0.699 UAR=0.695
+   [4422s]
+subesco__wavlm-large_mlp__k10_s0_m0-0                      F1=0.712 UAR=0.714
+   [4466s]
+subesco__wavlm-large_mlp__k20_s0_m0-0                      F1=0.740 UAR=0.735
+   [4512s]
+subesco__wavlm-large_mlp__k2_s1_m0-0                       F1=0.626 UAR=0.616
+   [4550s]
+subesco__wavlm-large_mlp__k5_s1_m0-0                       F1=0.703 UAR=0.692
+   [4592s]
+subesco__wavlm-large_mlp__k10_s1_m0-0                      F1=0.729 UAR=0.718
+   [4636s]
+subesco__wavlm-large_mlp__k20_s1_m0-0                      F1=0.745 UAR=0.740
+   [4682s]
+subesco__wavlm-large_mlp__k2_s2_m0-0                       F1=0.618 UAR=0.623
+   [4719s]
+subesco__wavlm-large_mlp__k5_s2_m0-0                       F1=0.721 UAR=0.731
+   [4761s]
+subesco__wavlm-large_mlp__k10_s2_m0-0                      F1=0.747 UAR=0.752
+   [4802s]
+subesco__wavlm-large_mlp__k20_s2_m0-0                      F1=0.738 UAR=0.729
+   [4849s]
+emozionalmente__wavlm-large_linear__k0_s2                  F1=0.554 UAR=0.642
+emozionalmente__wavlm-large_mlp__k0_s2                     F1=0.588 UAR=0.658
+emozionalmente__wavlm-large_mlp+graph__k0_s2               F1=0.583 UAR=0.661
+   [4936s]
+emozionalmente__wavlm-large_linear__k5_s0                  F1=0.651 UAR=0.692
+emozionalmente__wavlm-large_mlp__k5_s0                     F1=0.669 UAR=0.710
+emozionalmente__wavlm-large_mlp+graph__k5_s0               F1=0.670 UAR=0.708
+   [5026s]
+emozionalmente__wavlm-large_linear__k10_s0                 F1=0.677 UAR=0.714
+emozionalmente__wavlm-large_mlp__k10_s0                    F1=0.712 UAR=0.748
+emozionalmente__wavlm-large_mlp+graph__k10_s0              F1=0.705 UAR=0.735
+   [5120s]
+emozionalmente__wavlm-large_linear__k5_s1                  F1=0.674 UAR=0.705
+emozionalmente__wavlm-large_mlp__k5_s1                     F1=0.715 UAR=0.739
+emozionalmente__wavlm-large_mlp+graph__k5_s1               F1=0.709 UAR=0.732
+   [5205s]
+emozionalmente__wavlm-large_linear__k10_s1                 F1=0.679 UAR=0.711
+emozionalmente__wavlm-large_mlp__k10_s1                    F1=0.736 UAR=0.756
+emozionalmente__wavlm-large_mlp+graph__k10_s1              F1=0.718 UAR=0.741
+   [5287s]
+emozionalmente__wavlm-large_linear__k5_s2                  F1=0.663 UAR=0.707
+emozionalmente__wavlm-large_mlp__k5_s2                     F1=0.689 UAR=0.728
+emozionalmente__wavlm-large_mlp+graph__k5_s2               F1=0.687 UAR=0.734
+   [5376s]
+emozionalmente__wavlm-large_linear__k10_s2                 F1=0.681 UAR=0.719
+emozionalmente__wavlm-large_mlp__k10_s2                    F1=0.720 UAR=0.748
+emozionalmente__wavlm-large_mlp+graph__k10_s2              F1=0.709 UAR=0.741
+   [5463s]
+emozionalmente__wavlm-large_mlp__k5_s0_m0-0                F1=0.692 UAR=0.712
+   [5504s]
+emozionalmente__wavlm-large_mlp__k10_s0_m0-0               F1=0.710 UAR=0.737
+   [5544s]
+emozionalmente__wavlm-large_mlp__k5_s1_m0-0                F1=0.681 UAR=0.696
+   [5582s]
+emozionalmente__wavlm-large_mlp__k10_s1_m0-0               F1=0.708 UAR=0.725
+   [5620s]
+emozionalmente__wavlm-large_mlp__k5_s2_m0-0                F1=0.697 UAR=0.711
+   [5657s]
+emozionalmente__wavlm-large_mlp__k10_s2_m0-0               F1=0.711 UAR=0.732
+   [5697s]
+loco_ravdess__wavlm-large_linear__k0_s2                    F1=0.712 UAR=0.706
+loco_ravdess__wavlm-large_mlp__k0_s2                       F1=0.683 UAR=0.667
+loco_ravdess__wavlm-large_mlp+graph__k0_s2                 F1=0.683 UAR=0.678
+   [5809s]
+loco_ravdess__wavlm-large_linear__k2_s0                    F1=0.738 UAR=0.734
+loco_ravdess__wavlm-large_mlp__k2_s0                       F1=0.709 UAR=0.693
+loco_ravdess__wavlm-large_mlp+graph__k2_s0                 F1=0.718 UAR=0.715
+   [5918s]
+loco_ravdess__wavlm-large_linear__k5_s0                    F1=0.756 UAR=0.750
+loco_ravdess__wavlm-large_mlp__k5_s0                       F1=0.755 UAR=0.741
+loco_ravdess__wavlm-large_mlp+graph__k5_s0                 F1=0.754 UAR=0.745
+   [6022s]
+loco_ravdess__wavlm-large_linear__k10_s0                   F1=0.773 UAR=0.773
+loco_ravdess__wavlm-large_mlp__k10_s0                      F1=0.758 UAR=0.748
+loco_ravdess__wavlm-large_mlp+graph__k10_s0                F1=0.757 UAR=0.755
+   [6137s]
+loco_ravdess__wavlm-large_linear__k20_s0                   F1=0.776 UAR=0.781
+loco_ravdess__wavlm-large_mlp__k20_s0                      F1=0.787 UAR=0.783
+loco_ravdess__wavlm-large_mlp+graph__k20_s0                F1=0.785 UAR=0.784
+   [6253s]
+loco_ravdess__wavlm-large_linear__k2_s1                    F1=0.718 UAR=0.722
+loco_ravdess__wavlm-large_mlp__k2_s1                       F1=0.719 UAR=0.712
+loco_ravdess__wavlm-large_mlp+graph__k2_s1                 F1=0.708 UAR=0.704
+   [6354s]
+loco_ravdess__wavlm-large_linear__k5_s1                    F1=0.719 UAR=0.719
+loco_ravdess__wavlm-large_mlp__k5_s1                       F1=0.724 UAR=0.716
+loco_ravdess__wavlm-large_mlp+graph__k5_s1                 F1=0.739 UAR=0.738
+   [6462s]
+loco_ravdess__wavlm-large_linear__k10_s1                   F1=0.744 UAR=0.745
+loco_ravdess__wavlm-large_mlp__k10_s1                      F1=0.764 UAR=0.756
+loco_ravdess__wavlm-large_mlp+graph__k10_s1                F1=0.762 UAR=0.756
+   [6574s]
+loco_ravdess__wavlm-large_linear__k20_s1                   F1=0.759 UAR=0.761
+loco_ravdess__wavlm-large_mlp__k20_s1                      F1=0.783 UAR=0.780
+loco_ravdess__wavlm-large_mlp+graph__k20_s1                F1=0.779 UAR=0.778
+   [6688s]
+loco_ravdess__wavlm-large_linear__k2_s2                    F1=0.709 UAR=0.703
+loco_ravdess__wavlm-large_mlp__k2_s2                       F1=0.697 UAR=0.684
+loco_ravdess__wavlm-large_mlp+graph__k2_s2                 F1=0.690 UAR=0.681
+   [6793s]
+loco_ravdess__wavlm-large_linear__k5_s2                    F1=0.712 UAR=0.707
+loco_ravdess__wavlm-large_mlp__k5_s2                       F1=0.721 UAR=0.710
+loco_ravdess__wavlm-large_mlp+graph__k5_s2                 F1=0.724 UAR=0.720
+   [6901s]
+loco_ravdess__wavlm-large_linear__k10_s2                   F1=0.735 UAR=0.736
+loco_ravdess__wavlm-large_mlp__k10_s2                      F1=0.730 UAR=0.725
+loco_ravdess__wavlm-large_mlp+graph__k10_s2                F1=0.741 UAR=0.735
+   [7011s]
+loco_ravdess__wavlm-large_linear__k20_s2                   F1=0.753 UAR=0.754
+loco_ravdess__wavlm-large_mlp__k20_s2                      F1=0.742 UAR=0.739
+loco_ravdess__wavlm-large_mlp+graph__k20_s2                F1=0.751 UAR=0.752
+   [7120s]
+loco_ravdess__wavlm-large_mlp__k2_s0_m0-0                  F1=0.688 UAR=0.683
+   [7165s]
+loco_ravdess__wavlm-large_mlp__k5_s0_m0-0                  F1=0.778 UAR=0.773
+   [7215s]
+loco_ravdess__wavlm-large_mlp__k10_s0_m0-0                 F1=0.782 UAR=0.779
+   [7268s]
+loco_ravdess__wavlm-large_mlp__k20_s0_m0-0                 F1=0.781 UAR=0.784
+   [7322s]
+loco_ravdess__wavlm-large_mlp__k2_s1_m0-0                  F1=0.704 UAR=0.699
+   [7369s]
+loco_ravdess__wavlm-large_mlp__k5_s1_m0-0                  F1=0.779 UAR=0.781
+   [7420s]
+loco_ravdess__wavlm-large_mlp__k10_s1_m0-0                 F1=0.784 UAR=0.781
+   [7473s]
+loco_ravdess__wavlm-large_mlp__k20_s1_m0-0                 F1=0.797 UAR=0.796
+   [7528s]
+loco_ravdess__wavlm-large_mlp__k2_s2_m0-0                  F1=0.632 UAR=0.622
+   [7577s]
+loco_ravdess__wavlm-large_mlp__k5_s2_m0-0                  F1=0.727 UAR=0.727
+   [7628s]
+loco_ravdess__wavlm-large_mlp__k10_s2_m0-0                 F1=0.744 UAR=0.741
+   [7681s]
+loco_ravdess__wavlm-large_mlp__k20_s2_m0-0                 F1=0.764 UAR=0.761
+   [7733s]
+loco_cremad__wavlm-large_linear__k0_s2                     F1=0.484 UAR=0.540
+loco_cremad__wavlm-large_mlp__k0_s2                        F1=0.531 UAR=0.599
+loco_cremad__wavlm-large_mlp+graph__k0_s2                  F1=0.500 UAR=0.574
+   [7817s]
+loco_cremad__wavlm-large_linear__k2_s0                     F1=0.490 UAR=0.551
+loco_cremad__wavlm-large_mlp__k2_s0                        F1=0.549 UAR=0.613
+loco_cremad__wavlm-large_mlp+graph__k2_s0                  F1=0.528 UAR=0.592
+   [7900s]
+loco_cremad__wavlm-large_linear__k5_s0                     F1=0.535 UAR=0.591
+loco_cremad__wavlm-large_mlp__k5_s0                        F1=0.592 UAR=0.640
+loco_cremad__wavlm-large_mlp+graph__k5_s0                  F1=0.624 UAR=0.669
+   [7989s]
+loco_cremad__wavlm-large_linear__k10_s0                    F1=0.588 UAR=0.644
+loco_cremad__wavlm-large_mlp__k10_s0                       F1=0.631 UAR=0.680
+loco_cremad__wavlm-large_mlp+graph__k10_s0                 F1=0.624 UAR=0.664
+   [8079s]
+loco_cremad__wavlm-large_linear__k20_s0                    F1=0.633 UAR=0.683
+loco_cremad__wavlm-large_mlp__k20_s0                       F1=0.639 UAR=0.678
+loco_cremad__wavlm-large_mlp+graph__k20_s0                 F1=0.648 UAR=0.680
+   [8168s]
+loco_cremad__wavlm-large_linear__k2_s1                     F1=0.519 UAR=0.575
+loco_cremad__wavlm-large_mlp__k2_s1                        F1=0.579 UAR=0.643
+loco_cremad__wavlm-large_mlp+graph__k2_s1                  F1=0.569 UAR=0.631
+   [8250s]
+loco_cremad__wavlm-large_linear__k5_s1                     F1=0.576 UAR=0.622
+loco_cremad__wavlm-large_mlp__k5_s1                        F1=0.556 UAR=0.614
+loco_cremad__wavlm-large_mlp+graph__k5_s1                  F1=0.637 UAR=0.687
+   [8336s]
+loco_cremad__wavlm-large_linear__k10_s1                    F1=0.601 UAR=0.647
+loco_cremad__wavlm-large_mlp__k10_s1                       F1=0.614 UAR=0.661
+loco_cremad__wavlm-large_mlp+graph__k10_s1                 F1=0.621 UAR=0.659
+   [8421s]
+loco_cremad__wavlm-large_linear__k20_s1                    F1=0.633 UAR=0.683
+loco_cremad__wavlm-large_mlp__k20_s1                       F1=0.666 UAR=0.694
+loco_cremad__wavlm-large_mlp+graph__k20_s1                 F1=0.675 UAR=0.705
+   [8512s]
+loco_cremad__wavlm-large_linear__k2_s2                     F1=0.531 UAR=0.584
+loco_cremad__wavlm-large_mlp__k2_s2                        F1=0.600 UAR=0.679
+loco_cremad__wavlm-large_mlp+graph__k2_s2                  F1=0.578 UAR=0.646
+   [8592s]
+loco_cremad__wavlm-large_linear__k5_s2                     F1=0.545 UAR=0.599
+loco_cremad__wavlm-large_mlp__k5_s2                        F1=0.587 UAR=0.648
+loco_cremad__wavlm-large_mlp+graph__k5_s2                  F1=0.610 UAR=0.669
+   [8647s]
+loco_cremad__wavlm-large_linear__k10_s2                    F1=0.593 UAR=0.649
+loco_cremad__wavlm-large_mlp__k10_s2                       F1=0.631 UAR=0.675
+loco_cremad__wavlm-large_mlp+graph__k10_s2                 F1=0.653 UAR=0.687
+   [8701s]
+loco_cremad__wavlm-large_linear__k20_s2                    F1=0.630 UAR=0.686
+loco_cremad__wavlm-large_mlp__k20_s2                       F1=0.657 UAR=0.695
+loco_cremad__wavlm-large_mlp+graph__k20_s2                 F1=0.646 UAR=0.678
+   [8757s]
+loco_cremad__wavlm-large_mlp__k2_s0_m0-0                   F1=0.561 UAR=0.590
+   [8782s]
+loco_cremad__wavlm-large_mlp__k5_s0_m0-0                   F1=0.631 UAR=0.657
+   [8806s]
+loco_cremad__wavlm-large_mlp__k10_s0_m0-0                  F1=0.657 UAR=0.689
+   [8831s]
+loco_cremad__wavlm-large_mlp__k20_s0_m0-0                  F1=0.664 UAR=0.693
+   [8858s]
+loco_cremad__wavlm-large_mlp__k2_s1_m0-0                   F1=0.557 UAR=0.596
+   [8881s]
+loco_cremad__wavlm-large_mlp__k5_s1_m0-0                   F1=0.624 UAR=0.658
+   [8906s]
+loco_cremad__wavlm-large_mlp__k10_s1_m0-0                  F1=0.661 UAR=0.685
+   [8932s]
+loco_cremad__wavlm-large_mlp__k20_s1_m0-0                  F1=0.682 UAR=0.709
+   [8960s]
+loco_cremad__wavlm-large_mlp__k2_s2_m0-0                   F1=0.548 UAR=0.586
+   [8983s]
+loco_cremad__wavlm-large_mlp__k5_s2_m0-0                   F1=0.609 UAR=0.652
+   [9006s]
+loco_cremad__wavlm-large_mlp__k10_s2_m0-0                  F1=0.661 UAR=0.694
+   [9031s]
+loco_cremad__wavlm-large_mlp__k20_s2_m0-0                  F1=0.669 UAR=0.701
+   [9059s]
+lolo_en__wavlm-base_plus_mlp__k0_s2                        F1=0.505 UAR=0.546
+   [9077s]
+lolo_en__wavlm-base_plus_mlp__k2_s0                        F1=0.575 UAR=0.601
+   [9092s]
+lolo_en__wavlm-base_plus_mlp__k5_s0                        F1=0.632 UAR=0.647
+   [9108s]
+lolo_en__wavlm-base_plus_mlp__k10_s0                       F1=0.636 UAR=0.644
+   [9126s]
+lolo_en__wavlm-base_plus_mlp__k20_s0                       F1=0.657 UAR=0.669
+   [9143s]
+lolo_en__wavlm-base_plus_mlp__k2_s1                        F1=0.594 UAR=0.608
+   [9158s]
+lolo_en__wavlm-base_plus_mlp__k5_s1                        F1=0.609 UAR=0.624
+   [9175s]
+lolo_en__wavlm-base_plus_mlp__k10_s1                       F1=0.634 UAR=0.647
+   [9193s]
+lolo_en__wavlm-base_plus_mlp__k20_s1                       F1=0.663 UAR=0.685
+   [9211s]
+lolo_en__wavlm-base_plus_mlp__k2_s2                        F1=0.610 UAR=0.631
+   [9226s]
+lolo_en__wavlm-base_plus_mlp__k5_s2                        F1=0.589 UAR=0.615
+   [9241s]
+lolo_en__wavlm-base_plus_mlp__k10_s2                       F1=0.627 UAR=0.636
+   [9258s]
+lolo_en__wavlm-base_plus_mlp__k20_s2                       F1=0.644 UAR=0.661
+   [9275s]
+cafe__wavlm-base_plus_mlp__k0_s2                           F1=0.704 UAR=0.683
+   [9302s]
+cafe__wavlm-base_plus_mlp__k2_s0                           F1=0.787 UAR=0.779
+   [9326s]
+cafe__wavlm-base_plus_mlp__k5_s0                           F1=0.811 UAR=0.836
+   [9350s]
+cafe__wavlm-base_plus_mlp__k10_s0                          F1=0.817 UAR=0.847
+   [9375s]
+cafe__wavlm-base_plus_mlp__k20_s0                          F1=0.807 UAR=0.841
+   [9402s]
+cafe__wavlm-base_plus_mlp__k2_s1                           F1=0.777 UAR=0.769
+   [9427s]
+cafe__wavlm-base_plus_mlp__k5_s1                           F1=0.797 UAR=0.812
+   [9451s]
+cafe__wavlm-base_plus_mlp__k10_s1                          F1=0.818 UAR=0.835
+   [9477s]
+cafe__wavlm-base_plus_mlp__k20_s1                          F1=0.805 UAR=0.832
+   [9503s]
+cafe__wavlm-base_plus_mlp__k2_s2                           F1=0.796 UAR=0.786
+   [9526s]
+cafe__wavlm-base_plus_mlp__k5_s2                           F1=0.803 UAR=0.819
+   [9550s]
+cafe__wavlm-base_plus_mlp__k10_s2                          F1=0.814 UAR=0.846
+   [9575s]
+cafe__wavlm-base_plus_mlp__k20_s2                          F1=0.803 UAR=0.848
+   [9603s]
+subesco__wavlm-base_plus_mlp__k0_s2                        F1=0.639 UAR=0.615
+   [9622s]
+subesco__wavlm-base_plus_mlp__k2_s0                        F1=0.631 UAR=0.632
+   [9639s]
+subesco__wavlm-base_plus_mlp__k5_s0                        F1=0.687 UAR=0.676
+   [9657s]
+subesco__wavlm-base_plus_mlp__k10_s0                       F1=0.684 UAR=0.681
+   [9678s]
+subesco__wavlm-base_plus_mlp__k20_s0                       F1=0.722 UAR=0.717
+   [9699s]
+subesco__wavlm-base_plus_mlp__k2_s1                        F1=0.626 UAR=0.615
+   [9718s]
+subesco__wavlm-base_plus_mlp__k5_s1                        F1=0.685 UAR=0.676
+   [9737s]
+subesco__wavlm-base_plus_mlp__k10_s1                       F1=0.710 UAR=0.703
+   [9755s]
+subesco__wavlm-base_plus_mlp__k20_s1                       F1=0.709 UAR=0.702
+   [9775s]
+subesco__wavlm-base_plus_mlp__k2_s2                        F1=0.671 UAR=0.654
+   [9794s]
+subesco__wavlm-base_plus_mlp__k5_s2                        F1=0.691 UAR=0.686
+   [9814s]
+subesco__wavlm-base_plus_mlp__k10_s2                       F1=0.688 UAR=0.682
+   [9834s]
+subesco__wavlm-base_plus_mlp__k20_s2                       F1=0.711 UAR=0.703
+   [9855s]
+emozionalmente__wavlm-base_plus_mlp__k0_s2                 F1=0.616 UAR=0.668
+   [9874s]
+emozionalmente__wavlm-base_plus_mlp__k5_s0                 F1=0.638 UAR=0.675
+   [9893s]
+emozionalmente__wavlm-base_plus_mlp__k10_s0                F1=0.667 UAR=0.700
+   [9911s]
+emozionalmente__wavlm-base_plus_mlp__k5_s1                 F1=0.658 UAR=0.684
+   [9928s]
+emozionalmente__wavlm-base_plus_mlp__k10_s1                F1=0.673 UAR=0.692
+   [9948s]
+emozionalmente__wavlm-base_plus_mlp__k5_s2                 F1=0.668 UAR=0.702
+   [9967s]
+emozionalmente__wavlm-base_plus_mlp__k10_s2                F1=0.686 UAR=0.717
+   [9986s]
+loco_ravdess__wavlm-base_plus_mlp__k0_s2                   F1=0.609 UAR=0.613
+   [10010s]
+loco_ravdess__wavlm-base_plus_mlp__k2_s0                   F1=0.665 UAR=0.654
+   [10031s]
+loco_ravdess__wavlm-base_plus_mlp__k5_s0                   F1=0.712 UAR=0.706
+   [10055s]
+loco_ravdess__wavlm-base_plus_mlp__k10_s0                  F1=0.739 UAR=0.737
+   [10081s]
+loco_ravdess__wavlm-base_plus_mlp__k20_s0                  F1=0.747 UAR=0.751
+   [10107s]
+loco_ravdess__wavlm-base_plus_mlp__k2_s1                   F1=0.646 UAR=0.643
+   [10131s]
+loco_ravdess__wavlm-base_plus_mlp__k5_s1                   F1=0.692 UAR=0.689
+   [10157s]
+loco_ravdess__wavlm-base_plus_mlp__k10_s1                  F1=0.734 UAR=0.732
+   [10183s]
+loco_ravdess__wavlm-base_plus_mlp__k20_s1                  F1=0.742 UAR=0.746
+   [10209s]
+loco_ravdess__wavlm-base_plus_mlp__k2_s2                   F1=0.645 UAR=0.638
+   [10232s]
+loco_ravdess__wavlm-base_plus_mlp__k5_s2                   F1=0.694 UAR=0.690
+   [10257s]
+loco_ravdess__wavlm-base_plus_mlp__k10_s2                  F1=0.713 UAR=0.711
+   [10283s]
+loco_ravdess__wavlm-base_plus_mlp__k20_s2                  F1=0.721 UAR=0.727
+   [10308s]
+loco_cremad__wavlm-base_plus_mlp__k0_s2                    F1=0.455 UAR=0.536
+   [10326s]
+loco_cremad__wavlm-base_plus_mlp__k2_s0                    F1=0.534 UAR=0.577
+   [10343s]
+loco_cremad__wavlm-base_plus_mlp__k5_s0                    F1=0.584 UAR=0.622
+   [10360s]
+loco_cremad__wavlm-base_plus_mlp__k10_s0                   F1=0.596 UAR=0.615
+   [10378s]
+loco_cremad__wavlm-base_plus_mlp__k20_s0                   F1=0.594 UAR=0.617
+   [10397s]
+loco_cremad__wavlm-base_plus_mlp__k2_s1                    F1=0.533 UAR=0.581
+   [10415s]
+loco_cremad__wavlm-base_plus_mlp__k5_s1                    F1=0.538 UAR=0.572
+   [10434s]
+loco_cremad__wavlm-base_plus_mlp__k10_s1                   F1=0.589 UAR=0.608
+   [10452s]
+loco_cremad__wavlm-base_plus_mlp__k20_s1                   F1=0.605 UAR=0.633
+   [10471s]
+loco_cremad__wavlm-base_plus_mlp__k2_s2                    F1=0.543 UAR=0.587
+   [10489s]
+loco_cremad__wavlm-base_plus_mlp__k5_s2                    F1=0.526 UAR=0.582
+   [10508s]
+loco_cremad__wavlm-base_plus_mlp__k10_s2                   F1=0.572 UAR=0.604
+   [10527s]
+loco_cremad__wavlm-base_plus_mlp__k20_s2                   F1=0.608 UAR=0.630
+   [10548s]

@@ -1,0 +1,144 @@
+lolo_en__tgat__k0_s2                                       F1=0.340 UAR=0.360
+   [66s]
+lolo_en__tgat__k2_s0                                       F1=0.280 UAR=0.296
+   [129s]
+lolo_en__tgat__k5_s0                                       F1=0.301 UAR=0.308
+   [191s]
+lolo_en__tgat__k10_s0                                      F1=0.324 UAR=0.331
+   [254s]
+lolo_en__tgat__k20_s0                                      F1=0.350 UAR=0.364
+   [317s]
+lolo_en__tgat__k2_s1                                       F1=0.346 UAR=0.362
+   [381s]
+lolo_en__tgat__k5_s1                                       F1=0.327 UAR=0.339
+   [445s]
+lolo_en__tgat__k10_s1                                      F1=0.349 UAR=0.369
+   [509s]
+lolo_en__tgat__k20_s1                                      F1=0.346 UAR=0.368
+   [572s]
+lolo_en__tgat__k2_s2                                       F1=0.291 UAR=0.304
+   [635s]
+lolo_en__tgat__k5_s2                                       F1=0.334 UAR=0.346
+   [699s]
+lolo_en__tgat__k10_s2                                      F1=0.340 UAR=0.361
+   [764s]
+lolo_en__tgat__k20_s2                                      F1=0.364 UAR=0.380
+   [827s]
+cafe__tgat__k0_s2                                          F1=0.437 UAR=0.452
+   [932s]
+cafe__tgat__k2_s0                                          F1=0.420 UAR=0.444
+   [1038s]
+cafe__tgat__k5_s0                                          F1=0.436 UAR=0.442
+   [1155s]
+cafe__tgat__k10_s0                                         F1=0.494 UAR=0.517
+   [1278s]
+cafe__tgat__k20_s0                                         F1=0.493 UAR=0.520
+   [1405s]
+cafe__tgat__k2_s1                                          F1=0.436 UAR=0.466
+   [1517s]
+cafe__tgat__k5_s1                                          F1=0.453 UAR=0.497
+   [1627s]
+cafe__tgat__k10_s1                                         F1=0.498 UAR=0.544
+   [1737s]
+cafe__tgat__k20_s1                                         F1=0.483 UAR=0.525
+   [1887s]
+cafe__tgat__k2_s2                                          F1=0.416 UAR=0.441
+   [2055s]
+cafe__tgat__k5_s2                                          F1=0.443 UAR=0.480
+   [2210s]
+cafe__tgat__k10_s2                                         F1=0.454 UAR=0.486
+   [2363s]
+cafe__tgat__k20_s2                                         F1=0.461 UAR=0.498
+   [2518s]
+subesco__tgat__k0_s2                                       F1=0.329 UAR=0.354
+   [2629s]
+subesco__tgat__k2_s0                                       F1=0.388 UAR=0.403
+   [2740s]
+subesco__tgat__k5_s0                                       F1=0.414 UAR=0.456
+   [2852s]
+subesco__tgat__k10_s0                                      F1=0.453 UAR=0.482
+   [2963s]
+subesco__tgat__k20_s0                                      F1=0.456 UAR=0.492
+   [3075s]
+subesco__tgat__k2_s1                                       F1=0.381 UAR=0.425
+   [3186s]
+subesco__tgat__k5_s1                                       F1=0.421 UAR=0.427
+   [3298s]
+subesco__tgat__k10_s1                                      F1=0.427 UAR=0.482
+   [3412s]
+subesco__tgat__k20_s1                                      F1=0.462 UAR=0.496
+   [3525s]
+subesco__tgat__k2_s2                                       F1=0.372 UAR=0.384
+   [3637s]
+subesco__tgat__k5_s2                                       F1=0.408 UAR=0.440
+   [3748s]
+subesco__tgat__k10_s2                                      F1=0.429 UAR=0.481
+   [3843s]
+subesco__tgat__k20_s2                                      F1=0.480 UAR=0.488
+   [3922s]
+emozionalmente__tgat__k0_s2                                F1=0.347 UAR=0.358
+   [3995s]
+emozionalmente__tgat__k5_s0                                F1=0.381 UAR=0.384
+   [4069s]
+emozionalmente__tgat__k10_s0                               F1=0.420 UAR=0.424
+   [4146s]
+emozionalmente__tgat__k5_s1                                F1=0.377 UAR=0.372
+   [4224s]
+emozionalmente__tgat__k10_s1                               F1=0.408 UAR=0.403
+   [4301s]
+emozionalmente__tgat__k5_s2                                F1=0.390 UAR=0.392
+   [4377s]
+emozionalmente__tgat__k10_s2                               F1=0.396 UAR=0.399
+   [4456s]
+loco_ravdess__tgat__k0_s2                                  F1=0.364 UAR=0.377
+   [4570s]
+loco_ravdess__tgat__k2_s0                                  F1=0.390 UAR=0.408
+   [4675s]
+loco_ravdess__tgat__k5_s0                                  F1=0.433 UAR=0.458
+   [107s]
+loco_ravdess__tgat__k10_s0                                 F1=0.477 UAR=0.492
+   [210s]
+loco_ravdess__tgat__k20_s0                                 F1=0.482 UAR=0.504
+   [312s]
+loco_ravdess__tgat__k2_s1                                  F1=0.393 UAR=0.422
+   [412s]
+loco_ravdess__tgat__k5_s1                                  F1=0.424 UAR=0.441
+   [513s]
+loco_ravdess__tgat__k10_s1                                 F1=0.432 UAR=0.450
+   [618s]
+loco_ravdess__tgat__k20_s1                                 F1=0.467 UAR=0.492
+   [717s]
+loco_ravdess__tgat__k2_s2                                  F1=0.401 UAR=0.433
+   [817s]
+loco_ravdess__tgat__k5_s2                                  F1=0.427 UAR=0.459
+   [917s]
+loco_ravdess__tgat__k10_s2                                 F1=0.438 UAR=0.459
+   [1017s]
+loco_ravdess__tgat__k20_s2                                 F1=0.447 UAR=0.458
+   [1117s]
+loco_cremad__tgat__k0_s2                                   F1=0.317 UAR=0.348
+   [1188s]
+loco_cremad__tgat__k2_s0                                   F1=0.294 UAR=0.300
+   [1259s]
+loco_cremad__tgat__k5_s0                                   F1=0.284 UAR=0.283
+   [1329s]
+loco_cremad__tgat__k10_s0                                  F1=0.318 UAR=0.322
+   [1397s]
+loco_cremad__tgat__k20_s0                                  F1=0.372 UAR=0.370
+   [1464s]
+loco_cremad__tgat__k2_s1                                   F1=0.299 UAR=0.325
+   [1531s]
+loco_cremad__tgat__k5_s1                                   F1=0.327 UAR=0.328
+   [1599s]
+loco_cremad__tgat__k10_s1                                  F1=0.344 UAR=0.345
+   [1666s]
+loco_cremad__tgat__k20_s1                                  F1=0.363 UAR=0.370
+   [1734s]
+loco_cremad__tgat__k2_s2                                   F1=0.273 UAR=0.284
+   [1801s]
+loco_cremad__tgat__k5_s2                                   F1=0.327 UAR=0.333
+   [1869s]
+loco_cremad__tgat__k10_s2                                  F1=0.310 UAR=0.320
+   [1936s]
+loco_cremad__tgat__k20_s2                                  F1=0.307 UAR=0.308
+   [2003s]

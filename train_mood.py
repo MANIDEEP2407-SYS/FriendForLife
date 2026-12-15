@@ -9,7 +9,7 @@ Research questions:
 Fair testing: speaker-independent cross-validation (test speakers are never in
 training), plus train-on-one-dataset / test-on-the-other.
 
-Run:  python train_mood.py
+Run:  python train_mood.py            (leak-free evaluation; add --export to rewrite the bot model)
 """
 
 import glob
@@ -26,7 +26,7 @@ import mood_graph as mg  # noqa: E402
 
 DATA = os.path.join(HERE, "data")
 CACHE = os.path.join(DATA, "features_all.npz")
-RESULTS = os.path.join(HERE, "results.md")
+RESULTS = os.path.join(HERE, "research", "results", "train_mood_leakfree.json")  # results.md = historical
 
 # CREMA-D emotion codes -> the bot's 4 moods (calm, happy/excited, sad/down, stressed/upset)
 CREMA_TO_MOOD = {"NEU": 0, "HAP": 1, "SAD": 2, "ANG": 3, "DIS": 3, "FEA": 3}
@@ -76,13 +76,82 @@ def load_features():
     return d
 
 
-def personalise(X, groups):
-    """z-score each speaker's features against their own average (their 'normal' voice)."""
+def personalise_transductive(X, groups):
+    """LEGACY, LEAKY - kept only to reproduce the historical results (research/PHASE0_AUDIT.md, L1).
+
+    z-scores each speaker against statistics of ALL their clips, including the clips that are
+    then evaluated. Do not use for any reported result; use `calibrate_split` instead."""
     Xn = np.empty_like(X)
     for g in np.unique(groups):
         m = groups == g
         Xn[m] = (X[m] - X[m].mean(0)) / (X[m].std(0) + 1e-6)
     return Xn
+
+
+# ---------- leakage-free k-shot calibration (Phase 1) ----------
+
+K_DEFAULT, POOL_SIZE, SHRINK = 20, 20, 5.0   # fixed a priori; see research/METHODOLOGY.md
+
+
+def neutral_mask(d):
+    import calibration as cal
+    return cal.neutral_mask_from_paths(d["paths"])
+
+
+def calibrate_split(X, groups, tr, plan, k, seed=0, neutral=None, shrink=SHRINK, mean_shrink=0.0):
+    """Personal normalisation for one train/test split without test leakage.
+
+    * k = 0: X returned unchanged (the original non-personalised setting).
+    * training speakers: matched k-shot draw from their own clips (training data only).
+    * test speakers: the first k clips of their calibration pool in `plan`, nothing else.
+    * variance shrinkage prior: within-speaker variance of TRAINING speakers only.
+    Test speakers whose pool is smaller than k are left un-normalised (NaN rows) so they
+    cannot be scored by accident; callers restrict evaluation to feasible speakers.
+    Returns (Xn, stats) with stats = {speaker: (mu, sd)}.
+    """
+    import calibration as cal
+    if k == 0:
+        return X, {}
+    groups = np.asarray(groups)
+    tr_spk = np.unique(groups[tr])
+    te_spk = np.setdiff1d(np.unique(groups), tr_spk)
+    prior = cal.prior_variance([X[groups == s] for s in tr_spk]) if shrink else None
+    cal_sets = cal.train_calibration(groups, tr, k, plan.protocol, seed, neutral)
+    missing = [s for s, c in cal_sets.items() if len(c) == 0]
+    if missing:
+        raise ValueError(f"training speakers without calibration clips: {missing}")
+    cal_sets.update({s: plan.calibration(s, k) for s in te_spk})
+    Xn = np.full(X.shape, np.nan)
+
+    def apply(i, mu, sd):
+        Xn[i] = cal.apply_stats(X[i], mu, sd)
+
+    # mean_shrink (Phase 5 ablation, default off): shrink the speaker mean toward the mean of the
+    # training speakers' means (training split only)
+    pmean = np.mean([X[groups == s].mean(0) for s in tr_spk], 0) if mean_shrink else None
+    stats = cal.normalise(lambda idx: X[idx], apply, cal_sets, groups, prior, shrink, pmean, mean_shrink)
+    return Xn, stats
+
+
+def evaluate_calibrated(X, y, groups, make, k, plan, splits=None, eval_speakers=None,
+                        seed=0, neutral=None, shrink=SHRINK, mean_shrink=0.0):
+    """Out-of-split predictions on the common evaluation set (clips outside calibration pools).
+
+    eval_speakers defaults to the speakers whose pool holds >= k clips. Returns (eval_idx, pred).
+    Calibration clips are never scored; evaluation labels are only used for training folds."""
+    groups = np.asarray(groups)
+    if eval_speakers is None:
+        eval_speakers = plan.feasible_speakers(k)
+    eval_idx = plan.eval_indices(np.where(np.isin(groups, eval_speakers))[0])
+    pred = np.full(len(y), -1)
+    for tr, te in (splits if splits is not None else folds(groups)):
+        te_eval = np.intersect1d(te, eval_idx)
+        if len(te_eval) == 0:
+            continue
+        Xn, _ = calibrate_split(X, groups, tr, plan, k, seed, neutral, shrink, mean_shrink)
+        pred[te_eval] = make().fit(Xn[tr], y[tr]).predict(Xn[te_eval])
+    scored = eval_idx[pred[eval_idx] >= 0]
+    return scored, pred[scored]
 
 
 def make_models(probability=False):
@@ -115,81 +184,83 @@ def scores(y, pred):
     return f1_score(y, pred, average="macro"), accuracy_score(y, pred)
 
 
-def main():
-    from sklearn.metrics import confusion_matrix
+def full_metrics(y, pred, n_classes=4):
+    from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
+                                 precision_score, recall_score)
+    labels = list(range(n_classes))
+    return {"macro_f1": float(f1_score(y, pred, average="macro")),
+            "weighted_f1": float(f1_score(y, pred, average="weighted")),
+            "accuracy": float(accuracy_score(y, pred)),
+            "uar": float(recall_score(y, pred, average="macro")),
+            "per_class_precision": precision_score(y, pred, labels=labels, average=None,
+                                                   zero_division=0).round(4).tolist(),
+            "per_class_recall": recall_score(y, pred, labels=labels, average=None,
+                                             zero_division=0).round(4).tolist(),
+            "confusion": confusion_matrix(y, pred, labels=labels).tolist()}
+
+
+def main(export=False, k=K_DEFAULT, seed=0):
+    """Leakage-free evaluation (Phase 1 protocol). 'personal' = k-shot Protocol A calibration.
+
+    Every row is scored on the same clips: all clips outside each speaker's calibration pool.
+    No configuration is selected on test folds. The deployed model is only rewritten with
+    --export (fixed configuration: both features, GradBoost)."""
+    import json
+    import calibration as cal
 
     t0 = time.time()
     d = load_features()
     y, groups, ds = d["mood"], d["actor"], d["dataset"]
     models = make_models()
-    rows, cross, best = [], [], None
-
+    plan = cal.make_plan(groups, pool_size=POOL_SIZE, protocol="A", seed=seed)
+    rows, cross = [], []
     print(f"{len(y)} clips | RAVDESS {np.sum(ds == 0)}, CREMA-D {np.sum(ds == 1)} | "
-          f"{len(np.unique(groups))} speakers")
+          f"{len(np.unique(groups))} speakers | calibration pool {POOL_SIZE}/speaker, k={k}")
 
-    # 1+2: combined data, speaker-independent CV
     for kind in ("plain", "graph", "both"):
-        for norm in ("general", "personal"):
-            X = d[kind] if norm == "general" else personalise(d[kind], groups)
+        for kk, norm in ((0, "general"), (k, f"personal k={k}")):
             for mname, make in models.items():
-                pred = evaluate(X, y, groups, make)
-                f1, acc = scores(y, pred)
-                per = [scores(y[ds == k], pred[ds == k])[0] for k in (0, 1)]
-                rows.append((kind, norm, mname, f1, acc, per[0], per[1]))
-                print(f"{kind:6s} {norm:9s} {mname:9s} F1={f1:.3f} acc={acc:.3f} "
-                      f"(RAVDESS {per[0]:.3f}, CREMA-D {per[1]:.3f})  [{time.time() - t0:.0f}s]")
-                if best is None or f1 > best[0]:
-                    best = (f1, kind, norm, mname, pred)
+                idx, pred = evaluate_calibrated(d[kind], y, groups, make, kk, plan, seed=seed)
+                m = full_metrics(y[idx], pred)
+                m.update(features=kind, baseline=norm, classifier=mname, n_eval=len(idx),
+                         f1_ravdess=scores(y[idx][ds[idx] == 0], pred[ds[idx] == 0])[0],
+                         f1_cremad=scores(y[idx][ds[idx] == 1], pred[ds[idx] == 1])[0])
+                rows.append(m)
+                print(f"{kind:6s} {norm:13s} {mname:9s} F1={m['macro_f1']:.3f} "
+                      f"UAR={m['uar']:.3f} acc={m['accuracy']:.3f}  [{time.time() - t0:.0f}s]")
 
-    # 3: cross-corpus with the best feature set / baseline / classifier
-    f1b, kind, norm, mname, pred = best
-    X = d[kind] if norm == "general" else personalise(d[kind], groups)
-    for a, b in ((0, 1), (1, 0)):
-        m = models[mname]().fit(X[ds == a], y[ds == a])
-        f1, acc = scores(y[ds == b], m.predict(X[ds == b]))
-        cross.append((DATASETS[a], DATASETS[b], f1, acc))
-        print(f"train {DATASETS[a]} -> test {DATASETS[b]}: F1={f1:.3f} acc={acc:.3f}")
+    for kk, norm in ((0, "general"), (k, f"personal k={k}")):
+        for mname, make in models.items():
+            for a, b in ((0, 1), (1, 0)):
+                split = [(np.where(ds == a)[0], np.where(ds == b)[0])]
+                idx, pred = evaluate_calibrated(d["both"], y, groups, make, kk, plan,
+                                                splits=split, seed=seed)
+                m = full_metrics(y[idx], pred)
+                m.update(train=DATASETS[a], test=DATASETS[b], baseline=norm, classifier=mname)
+                cross.append(m)
+                print(f"{DATASETS[a]} -> {DATASETS[b]} {norm} {mname}: F1={m['macro_f1']:.3f}")
 
-    # final models on everything (probabilities needed live)
-    make = make_models(probability=True)[mname]
-    bundle = {"kind": kind, "classifier": mname,
-              "general": make().fit(d[kind], y),
-              "personal": make().fit(personalise(d[kind], groups), y)}
-    import joblib
-    joblib.dump(bundle, mg.MODEL_PATH)
-
-    cm = confusion_matrix(y, pred)
+    os.makedirs(os.path.dirname(RESULTS), exist_ok=True)
     with open(RESULTS, "w", encoding="utf-8") as f:
-        f.write("# Voice mood results: RAVDESS + CREMA-D\n\n")
-        f.write(f"{len(y)} clips from {len(np.unique(groups))} speakers "
-                f"(RAVDESS {np.sum(ds == 0)}, CREMA-D {np.sum(ds == 1)}). Task: 4 moods "
-                f"({', '.join(mg.MOODS)}). Chance ≈ 0.25.\n\n")
-        f.write("Feature sets: **plain** = averages/spread of 15 voice features + pause/rate; "
-                "**graph** = feature-relationship graph (edge weights, centrality, clustering) + "
-                "temporal graph dynamics; **both** = combined. **personal** = each speaker "
-                "compared with their own average voice.\n\n")
-        f.write("## Speaker-independent 6-fold CV (test speakers never seen in training)\n\n"
-                "| Features | Baseline | Classifier | Macro-F1 | Accuracy | F1 on RAVDESS | F1 on CREMA-D |\n"
-                "|---|---|---|---|---|---|---|\n")
-        for r in rows:
-            f.write(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]:.3f} | {r[4]:.3f} | {r[5]:.3f} | {r[6]:.3f} |\n")
-        f.write(f"\n## Cross-dataset ({kind}, {norm}, {mname})\n\n"
-                "Trained on one dataset only, tested on the other: closest to how it will "
-                "behave on a new person's real voice.\n\n| Train | Test | Macro-F1 | Accuracy |\n|---|---|---|---|\n")
-        for c in cross:
-            f.write(f"| {c[0]} | {c[1]} | {c[2]:.3f} | {c[3]:.3f} |\n")
-        f.write(f"\n**Saved model:** {kind} features, {mname}, {norm} baseline "
-                f"(macro-F1 {f1b:.3f}).\n\nConfusion matrix (rows = true, cols = predicted):\n\n| |"
-                + "|".join(mg.MOODS) + "|\n|" + "---|" * (len(mg.MOODS) + 1) + "\n")
-        for i, name in enumerate(mg.MOODS):
-            f.write(f"| {name} |" + "|".join(str(v) for v in cm[i]) + "|\n")
-        f.write("\nCaveats: both datasets are acted emotion; real everyday speech will score lower. "
-                "'Personal' uses each speaker's whole set of clips as the stand-in for a user's "
-                "running baseline.\n\nLicences: RAVDESS CC BY-NC-SA 4.0 (non-commercial); "
-                "CREMA-D Open Database License (ODbL). The saved model is trained on both, so the "
-                "non-commercial RAVDESS terms apply to it.\n")
-    print(f"\nSaved {mg.MODEL_PATH}\nResults: {RESULTS}\nTotal {time.time() - t0:.0f}s")
+        json.dump({"cv": rows, "cross": cross, "calibration": plan.metadata(k),
+                   "seconds": time.time() - t0}, f, indent=1)
+
+    if export:  # fixed a priori, not chosen on the folds above
+        kind, mname = "both", "GradBoost"
+        make = make_models(probability=True)[mname]
+        Xp, _ = calibrate_split(d[kind], groups, np.arange(len(y)), plan, 15, seed)  # live baseline: 15 clips
+        import joblib
+        joblib.dump({"kind": kind, "classifier": mname, "general": make().fit(d[kind], y),
+                     "personal": make().fit(Xp, y)}, mg.MODEL_PATH)
+        print(f"Saved {mg.MODEL_PATH}")
+    print(f"Results: {RESULTS}\nTotal {time.time() - t0:.0f}s")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--export", action="store_true", help="also rewrite models/mood_model.joblib")
+    ap.add_argument("--k", type=int, default=K_DEFAULT)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    main(export=a.export, k=a.k, seed=a.seed)

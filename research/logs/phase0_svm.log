@@ -1,0 +1,14 @@
+plain  general   SVM       F1=0.565 acc=0.581 [14s]
+plain  general   GradBoost F1=0.562 acc=0.600 [28s]
+plain  personal  SVM       F1=0.633 acc=0.652 [38s]
+plain  personal  GradBoost F1=0.632 acc=0.663 [51s]
+graph  general   SVM       F1=0.558 acc=0.601 [81s]
+graph  general   GradBoost F1=0.561 acc=0.613 [117s]
+graph  personal  SVM       F1=0.614 acc=0.656 [147s]
+graph  personal  GradBoost F1=0.614 acc=0.659 [188s]
+both   general   SVM       F1=0.601 acc=0.641 [219s]
+both   general   GradBoost F1=0.610 acc=0.652 [308s]
+both   personal  SVM       F1=0.669 acc=0.703 [336s]
+both   personal  GradBoost F1=0.676 acc=0.708 [426s]
+RAVDESS -> CREMA-D F1=0.370
+CREMA-D -> RAVDESS F1=0.368

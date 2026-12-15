@@ -1,0 +1,21 @@
+{
+  "_comment": "Phase 3 WavLM baseline. Fixed before any Phase 3 result was seen. Split, calibration and evaluation sets are identical to Phase 2 (same plan seeds), so results are paired with research/results/phase2.",
+  "checkpoints": {
+    "base_plus": {"repo": "microsoft/wavlm-base-plus", "revision": "4c66d4806a428f2e922ccfa1a962776e232d487b"},
+    "large": {"repo": "microsoft/wavlm-large", "revision": "c1423ed94bb01d80a3f5ce5bc39f6026a0f4828c"}
+  },
+  "sample_rate": 16000,
+  "pooling": "per-layer mean and std over frames (all hidden states incl. CNN/embedding output)",
+  "head": {"layer_weighting": "softmax-weighted sum over all layers, learned per fold",
+           "hidden": 256, "dropout": 0.2, "lr": 0.001, "weight_decay": 0.01, "batch": 128,
+           "epochs": 30, "label_smoothing": 0.05, "class_weights": "balanced",
+           "early_stopping": "best epoch by macro-F1 on ~10% held-out training speakers (rng 0), as tgat.py"},
+  "model_seeds": [0, 1],
+  "pool_size": 20,
+  "shrink_n0": 5.0,
+  "calibration_seeds": [0, 1, 2],
+  "protocol_A_k": [0, 2, 5, 10, 20],
+  "protocol_B_k": [0, 2, 4],
+  "protocol_B_cremad_only_k": [0, 10],
+  "cross_corpus_k": [0, 2, 5, 10, 20]
+}

@@ -9,3 +9,7 @@ librosa
 networkx
 scikit-learn
 joblib
+torch
+pytest
+transformers
+opensmile

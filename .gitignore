@@ -1,5 +1,6 @@
 # private: the user's encrypted memory
 memory.bin
+memory.bin.*
 
 # large downloads (see README for how to get them)
 models/
@@ -7,3 +8,6 @@ data/
 
 __pycache__/
 *.pyc
+
+# regenerable per-clip predictions (research runner)
+research/results/*/preds/

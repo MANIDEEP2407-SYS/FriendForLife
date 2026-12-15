@@ -1,0 +1,22 @@
+{
+ "female, age 8": {
+  "wer": 0.0,
+  "synthesis_per_audio_second": 0.349928384477442,
+  "errors": []
+ },
+ "female, age 30": {
+  "wer": 0.0,
+  "synthesis_per_audio_second": 0.31829056949963325,
+  "errors": []
+ },
+ "male, age 8": {
+  "wer": 0.0,
+  "synthesis_per_audio_second": 0.3055918901259827,
+  "errors": []
+ },
+ "male, age 30": {
+  "wer": 0.0,
+  "synthesis_per_audio_second": 0.2603536714678225,
+  "errors": []
+ }
+}
