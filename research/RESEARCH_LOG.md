@@ -15,8 +15,8 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | [x] `733eab0`, `bb58810`, `e0936b0` | [x] |
 | 7 Cross-language generalisation | | | [x] | [x] 74/74 | [x] | [x] | [x] `1149f13`, `f64d048`, `6e97406` | [x] |
 | 8 Naturalistic validation | **blocked: no dataset access** | | | | | [x] access check | [x] `a7ccadb` | [x] |
-| 9 Chatbot validation | | | [x] | [x] 127/127 | [x] | [x] | [x] (next commit) | pending |
-| 10 Manuscript | [x] | | | | | | | |
+| 9 Chatbot validation | | | [x] | [x] 127/127 | [x] | [x] | [x] `5782a8f` | pending (GitHub sign-in) |
+| 10 Manuscript | | | [x] draft | tables checked against records | owner review pending | [x] | [x] this commit | pending (GitHub sign-in) |
 
 ---
 
@@ -314,10 +314,26 @@ No experiment was run. Protocol for later use: `PHASE8_ACCESS.md`.
 **Known limitations:** no user study; distress rules are English keyword patterns tested on the prompts that led to
 them; the first language-model run was stopped by a time limit before saving and was rerun.
 
-**Commit hash / push status:** hash recorded in the next commit
+**Commit hash / push status:** `5782a8f`; push waiting for the owner's GitHub sign-in on 2026-12-16
 
 **Next step:** Phase 10.
+
+---
+
+## Step 10.1 — Manuscript draft
+
+**Files:** `paper/manuscript.md`, `paper/make_figures.py`, `paper/figures/`, `paper/JOURNALS.md`.
+
+**Checks:** every cell of Tables 1–3 was compared with the result records (no mismatch). All 21 references are
+cited, and their details were checked on Crossref or arXiv. Most were read at abstract level only.
+
+**Known limitations:** acted speech only (Phase 8 blocked); English statistics family was committed together with
+its results; author details, declarations and journal template are missing.
+
+**Next step:** owner review.
 
 ## Owner actions pending
 
 1. Apply for IEMOCAP and/or MSP-Podcast access if Phase 8 is wanted (licence terms must be accepted by the owner).
+2. Review `paper/manuscript.md`, complete the author details and choose a journal (`paper/JOURNALS.md`).
+3. Have the chatbot's distress rules reviewed by someone qualified before vulnerable people use it.
