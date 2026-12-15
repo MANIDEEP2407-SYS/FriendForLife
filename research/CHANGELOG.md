@@ -106,3 +106,7 @@
 - `README.md`: the score table used the old, leaky evaluation; replaced with leakage-controlled numbers.
 - `RESULTS.md`: the Phase 2 "inflation" is now described as an upper bound on the leak, because the old procedure
   also used more clips. Phase 5/6 advice to change the bot's baseline is withdrawn.
+
+## Phase 10 — 2026-12-16
+
+- **New** `paper/`: manuscript draft, figures with their script, and notes on candidate journals.
