@@ -259,13 +259,15 @@ def cv_tgat_legacy(X, C, T, y, groups, personal):
     return probs, int(np.median(eps))
 
 
-def calibrate_split(X, T, groups, tr, plan, k, seed=0, neutral=None, shrink=None):
+def calibrate_split(X, T, groups, tr, plan, k, seed=0, neutral=None, shrink=None, mean_shrink=0.0):
     """Window-level version of train_mood.calibrate_split (same protocol, same plan).
 
     k = 0 -> general normalisation fitted on training clips only (original 'general').
     k > 0 -> each speaker z-scored with statistics of the valid windows of its k calibration
     clips only (training speakers: matched k-shot draw; test speakers: first k of their pool).
-    Test speakers whose pool is too small get NaN windows so they cannot be scored."""
+    Test speakers whose pool is too small get NaN windows so they cannot be scored.
+    mean_shrink (Phase 7, default off) is in CLIPS, as in train_mood.calibrate_split, and is
+    converted to windows with the mean number of windows per training clip."""
     import calibration as cal
     import train_mood as tm
     shrink = tm.SHRINK if shrink is None else shrink
@@ -289,7 +291,11 @@ def calibrate_split(X, T, groups, tr, plan, k, seed=0, neutral=None, shrink=None
     def apply(i, mu, sd):
         Xn[i, :T[i]] = (X[i, :T[i]] - mu.reshape(N, D)) / sd.reshape(N, D)
 
-    stats = cal.normalise(rows_of, apply, cal_sets, groups, prior, shrink)
+    pmean, m0 = None, 0.0
+    if mean_shrink:
+        pmean = np.mean([rows_of(np.where(groups == s)[0]).mean(0) for s in tr_spk], 0)
+        m0 = mean_shrink * float(np.mean(T[tr]))
+    stats = cal.normalise(rows_of, apply, cal_sets, groups, prior, shrink, pmean, m0)
     for s in set(np.unique(groups)) - set(stats):
         Xn[groups == s] = np.nan
     return Xn.astype(np.float32), stats

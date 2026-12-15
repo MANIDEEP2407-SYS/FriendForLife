@@ -76,16 +76,32 @@ def load_embeddings(tag):
 
 # ---------------- normalisation (leak-free) ----------------
 
-def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None, mean_shrink=0.0):
+def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None, mean_shrink=0.0,
+                    dtype=np.float32):
     """E: (N, L, F) embeddings. Same protocol as train_mood.calibrate_split, on the flattened
     vector, in float32. k = 0 -> global z-score fitted on training clips only (the head needs
-    standardised inputs; this uses no test information). Infeasible test speakers -> NaN."""
+    standardised inputs; this uses no test information). Infeasible test speakers -> NaN.
+    dtype=np.float16 (Phase 7) stores the result in half precision, as run_split does on the
+    device anyway, and works in chunks to limit memory."""
     import calibration as cal
     import train_mood as tm
     shrink = tm.SHRINK if shrink is None else shrink
     groups = np.asarray(groups)
     shape = E.shape
     X = E.reshape(len(E), -1)
+    if k == 0 and dtype == np.float16:
+        s1, s2 = np.zeros(X.shape[1]), np.zeros(X.shape[1])
+        for c in np.array_split(tr, max(1, len(tr) // 512)):
+            s1 += X[c].astype(np.float64).sum(0)
+        mu = s1 / len(tr)
+        for c in np.array_split(tr, max(1, len(tr) // 512)):
+            s2 += ((X[c].astype(np.float64) - mu) ** 2).sum(0)
+        sd = np.sqrt(s2 / len(tr))
+        sd[~(sd > 1e-8)] = 1.0
+        Xn = np.empty(X.shape, np.float16)
+        for i in range(0, len(X), 512):
+            Xn[i:i + 512] = (X[i:i + 512].astype(np.float32) - mu.astype(np.float32)) / sd.astype(np.float32)
+        return Xn.reshape(shape), {}
     if k == 0:
         Xt = X[tr].astype(np.float32)
         mu, sd = Xt.mean(0), Xt.std(0)
@@ -100,7 +116,7 @@ def calibrate_split(E, groups, tr, plan, k, seed=0, neutral=None, shrink=None, m
     if missing:
         raise ValueError(f"training speakers without calibration clips: {missing}")
     cal_sets.update({s: plan.calibration(s, k) for s in te_spk})
-    Xn = np.full(X.shape, np.nan, np.float32)
+    Xn = np.full(X.shape, np.nan, dtype)
 
     def apply(i, mu, sd):
         Xn[i] = cal.apply_stats(X[i].astype(np.float64), mu, sd)
@@ -138,8 +154,11 @@ def make_head(n_layers, n_feat, n_classes=4, hidden=None, dropout=None, n_extra=
                 self.register_buffer("layer_logits", torch.full((n_layers,), -1e4).index_fill(0, torch.tensor([n_layers - 1]), 0.0))
             else:
                 raise ValueError(self.layer_mode)
-            self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat + n_extra, hidden), nn.ReLU(),
-                                     nn.Dropout(dropout), nn.Linear(hidden, n_classes))
+            if hidden == 0:                              # Phase 7: linear classifier
+                self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat + n_extra, n_classes))
+            else:
+                self.mlp = nn.Sequential(nn.Dropout(dropout), nn.Linear(n_feat + n_extra, hidden), nn.ReLU(),
+                                         nn.Dropout(dropout), nn.Linear(hidden, n_classes))
 
         def layer_weights(self):
             return torch.softmax(self.layer_logits, 0)
@@ -235,7 +254,7 @@ def run_split(Xn, y, groups, tr, te, seeds=SEEDS, device=None, G=None):
     return np.mean(probs, 0), eps, np.mean(lw, 0)
 
 
-def calibrate_extra(F, groups, tr, plan, k, seed=0, neutral=None):
+def calibrate_extra(F, groups, tr, plan, k, seed=0, neutral=None, mean_shrink=0.0):
     """Per-clip extra features (early fusion) with the same protocol and draws as the embeddings:
     k > 0 -> train_mood.calibrate_split; k = 0 -> z-score fitted on training clips only."""
     import train_mood as tm
@@ -243,7 +262,8 @@ def calibrate_extra(F, groups, tr, plan, k, seed=0, neutral=None):
         mu, sd = F[tr].mean(0), F[tr].std(0)
         sd[~(sd > 1e-8)] = 1.0
         return ((F - mu) / sd).astype(np.float32)
-    return tm.calibrate_split(F, groups, tr, plan, k, seed, neutral)[0].astype(np.float32)
+    return tm.calibrate_split(F, groups, tr, plan, k, seed, neutral,
+                              mean_shrink=mean_shrink)[0].astype(np.float32)
 
 
 def cv_calibrated(E, y, groups, k, plan, splits=None, eval_speakers=None, seed=0, neutral=None,
