@@ -13,7 +13,7 @@ Branch: `research/leakage-free-ser`. Remote: `origin` (GitHub `FriendForLife`).
 | 4 WavLM + graph fusion | | | [x] | [x] 50/50 | [x] | [x] | [x] `5d6d4e4`, `8e0c2c6` | [x] |
 | 5 Ablations & statistics | | | [x] | [x] 56/56 | [x] | [x] | [x] `249f9e0` | [x] |
 | 6 Multilingual datasets | | | [x] | [x] 61/61 | [x] | [x] | [x] `733eab0`, `bb58810`, `e0936b0` | [x] |
-| 7 Cross-language generalisation | [x] | | | | | | | |
+| 7 Cross-language generalisation | | | [x] | [x] 74/74 | [x] | [x] | [x] `1149f13`, `f64d048`, (hash recorded after the push) | recorded after the push |
 | 8 Naturalistic validation | [x] | | | | | | | |
 | 9 Chatbot validation | [x] | | | | | | | |
 | 10 Manuscript | [x] | | | | | | | |
@@ -271,6 +271,29 @@ SUBESCO by point estimate; on Emozionalmente m0 = 5 still helps at its largest k
 **Next step:** Phase 7 (cross-language generalisation). Not started: the owner asked for Phases 3–6
 tonight, so the next step is the owner's review.
 
+---
+
+## Step 7.1 — Cross-language evaluation
+
+**Pre-registration:** `research/configs/phase7.json`, commit `1149f13`, before any run.
+
+**Owner decision (2026-12-15):** m0 = 5 is the main setting, with m0 = 0 reported alongside.
+
+**Files changed:** see `CHANGELOG.md` §Phase 7.
+
+**Tests executed:** `python -m pytest tests -q`: 74 passed.
+
+**Incidents:** the first SVM run crashed at startup (worker pickling, fixed in `f64d048`, nothing saved).
+The runs were paused twice at the owner's request and resumed; finished settings were skipped, and all
+saved records were validated after each pause. Phase 6 speaker count corrected (166, not 181).
+
+**Results:** `RESULTS.md` §Phase 7. The central hypothesis (graphs are more robust across languages) is
+**not supported**. WavLM transfers best, and unlabelled speaker calibration helps across languages.
+
+**Commit hash / push status:** (hash recorded after the push); recorded after the push
+
+**Next step:** Phase 8 needs IEMOCAP or MSP-Podcast, which the owner must request; then Phase 9.
+
 ## Owner actions pending
 
-1. Review Phases 3–6, then decide on Phase 7.
+1. Apply for IEMOCAP and/or MSP-Podcast access if Phase 8 is wanted (licence terms must be accepted by the owner).
